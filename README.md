@@ -1,18 +1,20 @@
 # QuickConnect
 
-A lightweight, installable digital contact card for sharing your details at a glance.
+### Meet. Scan. Connect.
 
-## Features
+Make every introduction count. QuickConnect turns your contact details into a polished digital card that’s easy to customize, share, and save.
 
-- Edit and save contact details in your browser
-- Share your card with a QR code
-- Download your contact as a vCard
-- Install as a progressive web app
+## What you can do
 
-## Live site
+- ✨ Customize your card and save your details in your browser
+- 📱 Let people scan your QR code to connect
+- 📇 Download a vCard that’s ready to save to their contacts
+- Install QuickConnect on your device as a progressive web app
 
-https://akashbhalshankar.github.io/quickconnect/
+## Try it
 
-## Run locally
+[Open QuickConnect](https://akashbhalshankar.github.io/quickconnect/)
+
+## Run it locally
 
 Open `index.html` in a browser, or serve this folder with any static web server.
