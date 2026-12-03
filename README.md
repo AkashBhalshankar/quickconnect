@@ -29,23 +29,3 @@ Paper cards get lost, and typing contact details takes time. QuickConnect gives 
 ## Your data
 
 Your edited details and optional profile photo are saved in your browser on your device; they are not synced to an account. Clearing the browser's site data will remove the saved copy. The QR code contains the contact details used to build your vCard, so check what you have entered before sharing it.
-
-## Run locally
-
-No build step or package installation is required. From this folder, start a local static server:
-
-```bash
-python -m http.server 8000
-```
-
-Then open [http://localhost:8000](http://localhost:8000). A local server lets the service worker and install features work in browsers that require a secure context.
-
-## Built with
-
-Vanilla HTML, CSS, and JavaScript, with a web app manifest and service worker. QR generation uses QRCode.js from a CDN.
-
-## Deployment
-
-The site is hosted with GitHub Pages from the `main` branch at the repository root.
-
-**Live site:** https://akashbhalshankar.github.io/quickconnect/
