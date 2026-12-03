@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#424874"/>
+  <circle cx="408" cy="104" r="92" fill="#f4a261"/>
+  <path d="M0 390c115-95 206-24 292 122H0z" fill="#e76f51"/>
+  <text x="256" y="310" fill="#fffdf8" font-family="Arial,sans-serif" font-size="190" font-weight="800" text-anchor="middle" letter-spacing="-18">QC</text>
+</svg>

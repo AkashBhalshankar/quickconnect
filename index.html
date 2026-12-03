@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4a261">
+  <meta name="description" content="QuickConnect editable digital contact card.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>QuickConnect — Digital Card</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202234;
+      --muted: #6d6875;
+      --paper: #fffdf8;
+      --cream: #fff4dd;
+      --terracotta: #e76f51;
+      --orange: #f4a261;
+      --yellow: #f6bd60;
+      --sage: #84a98c;
+      --indigo: #424874;
+      --line: rgba(66, 72, 116, 0.14);
+      --shadow: 0 24px 70px rgba(70, 45, 33, 0.14);
+      --radius-lg: 30px;
+      --radius-md: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 9% 8%, rgba(246, 189, 96, 0.55), transparent 24rem),
+        radial-gradient(circle at 92% 18%, rgba(132, 169, 140, 0.35), transparent 25rem),
+        linear-gradient(145deg, #fffaf0 0%, #f9efe6 48%, #edf3ec 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -1;
+      width: 18rem;
+      height: 18rem;
+      border: 2px solid rgba(231, 111, 81, 0.17);
+      border-radius: 42% 58% 62% 38%;
+      content: "";
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    body::before { top: -7rem; right: -5rem; }
+    body::after { bottom: -9rem; left: -7rem; animation-delay: -7s; }
+
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { border: 0; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      color: var(--indigo);
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 780;
+    }
+
+    .qr-button svg { width: 17px; height: 17px; }
+
+    .install-button {
+      display: none;
+      min-height: 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      color: white;
+      background: var(--terracotta);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 780;
+    }
+
+    .install-button.visible { display: inline-flex; }
+
+    .edit-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      color: white;
+      background: var(--indigo);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 780;
+    }
+
+    .edit-button svg { width: 17px; height: 17px; }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      color: white;
+      background: var(--indigo);
+      border-radius: 14px;
+      box-shadow: 0 9px 22px rgba(66, 72, 116, 0.25);
+      font-weight: 850;
+      letter-spacing: -0.04em;
+      transform: rotate(-4deg);
+    }
+
+    .brand-copy strong { display: block; font-size: 0.98rem; }
+    .brand-copy span { color: var(--muted); font-size: 0.82rem; }
+
+    .saved-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .saved-state::before {
+      width: 9px;
+      height: 9px;
+      background: var(--sage);
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 5px rgba(132, 169, 140, 0.16);
+    }
+
+    .intro { margin: 0 0 22px; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: var(--terracotta);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { width: 25px; height: 2px; background: currentColor; content: ""; }
+
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+      line-height: 1;
+      letter-spacing: -0.055em;
+    }
+
+    h1 span { color: var(--terracotta); }
+
+    .intro p {
+      max-width: 650px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .workspace {
+      width: min(100%, 620px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: rgba(255, 253, 248, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .editor {
+      position: fixed;
+      z-index: 40;
+      right: 16px;
+      bottom: 16px;
+      width: min(520px, calc(100% - 32px));
+      max-height: calc(100vh - 32px);
+      padding: 22px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px) scale(0.98);
+      transition: opacity 180ms ease, visibility 180ms ease, transform 180ms ease;
+    }
+
+    .editor.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .editor-close {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      color: var(--ink);
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+
+    .editor-backdrop {
+      position: fixed;
+      z-index: 39;
+      inset: 0;
+      background: rgba(32, 34, 52, 0.38);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .editor-backdrop.open { opacity: 1; visibility: visible; }
+
+    .qr-modal-backdrop {
+      position: fixed;
+      z-index: 49;
+      inset: 0;
+      background: rgba(32, 34, 52, 0.42);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .qr-modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .qr-modal {
+      position: fixed;
+      z-index: 50;
+      top: 50%;
+      left: 50%;
+      width: min(360px, calc(100% - 32px));
+      padding: 18px;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, -46%) scale(0.98);
+      transition: opacity 180ms ease, visibility 180ms ease, transform 180ms ease;
+    }
+
+    .qr-modal.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .qr-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .qr-modal-head h3 { margin: 0; font-size: 1.05rem; }
+    .qr-modal .qr-box { width: 240px; height: 240px; margin: 0 auto 14px; }
+    .qr-modal #qrCode { display: grid; place-items: center; }
+    .qr-modal #qrCode img,
+    .qr-modal #qrCode canvas { width: 224px !important; height: 224px !important; }
+    .qr-modal .actions { justify-content: center; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.025em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.87rem; }
+
+    .ghost-button {
+      min-height: 42px;
+      padding: 0 15px;
+      color: var(--indigo);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .ghost-button:hover { background: var(--cream); transform: translateY(-2px); }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      margin-bottom: 22px;
+      background: linear-gradient(110deg, rgba(246, 189, 96, 0.17), rgba(132, 169, 140, 0.13));
+      border: 1px dashed rgba(66, 72, 116, 0.24);
+      border-radius: var(--radius-md);
+    }
+
+    .photo-thumb {
+      display: grid;
+      flex: 0 0 auto;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      overflow: hidden;
+      color: white;
+      background: var(--indigo);
+      border-radius: 20px;
+      font-size: 1.25rem;
+      font-weight: 850;
+    }
+
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-copy { flex: 1; }
+    .photo-copy strong { display: block; margin-bottom: 3px; }
+    .photo-copy span { display: block; color: var(--muted); font-size: 0.8rem; }
+
+    .upload-label {
+      display: inline-flex;
+      min-height: 38px;
+      align-items: center;
+      margin-top: 9px;
+      padding: 0 13px;
+      color: white;
+      background: var(--indigo);
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 750;
+    }
+
+    .upload-label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+    .remove-photo {
+      display: none;
+      padding: 8px 0 0;
+      color: var(--terracotta);
+      background: none;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .remove-photo.visible { display: block; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+
+    label:not(.upload-label) {
+      display: block;
+      margin: 0 0 7px 2px;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 760;
+    }
+
+    input[type="text"], input[type="tel"], input[type="email"], input[type="url"], textarea {
+      width: 100%;
+      min-height: 47px;
+      padding: 11px 13px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    textarea { min-height: 106px; resize: vertical; }
+
+    input:focus, textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 4px rgba(244, 162, 97, 0.17);
+      transform: translateY(-1px);
+    }
+
+    .hint { margin: 6px 2px 0; color: var(--muted); font-size: 0.74rem; }
+
+    .preview-stack { position: static; display: grid; gap: 18px; }
+
+    .contact-card {
+      position: relative;
+      min-height: 430px;
+      padding: 26px;
+      overflow: hidden;
+      color: white;
+      background:
+        radial-gradient(circle at 92% 5%, rgba(246, 189, 96, 0.86), transparent 11rem),
+        radial-gradient(circle at 10% 100%, rgba(231, 111, 81, 0.85), transparent 15rem),
+        linear-gradient(140deg, #33365c, #424874 58%, #4c5b78);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 70px rgba(45, 48, 83, 0.28);
+      isolation: isolate;
+    }
+
+    .contact-card::after {
+      position: absolute;
+      right: -78px;
+      bottom: -80px;
+      z-index: -1;
+      width: 250px;
+      height: 250px;
+      border: 35px solid rgba(255, 255, 255, 0.07);
+      border-radius: 42% 58% 64% 36%;
+      content: "";
+      animation: spin 22s linear infinite;
+    }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+
+    .avatar {
+      display: grid;
+      width: 94px;
+      height: 94px;
+      place-items: center;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 28px;
+      box-shadow: 0 14px 35px rgba(19, 21, 42, 0.24);
+      font-size: 1.75rem;
+      font-weight: 850;
+    }
+
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      color: white;
+      background: rgba(23, 25, 50, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 750;
+      backdrop-filter: blur(12px);
+    }
+
+    .availability::before {
+      width: 8px;
+      height: 8px;
+      background: #b7e4c7;
+      border-radius: 50%;
+      content: "";
+      box-shadow: 0 0 0 4px rgba(183, 228, 199, 0.14);
+    }
+
+    .identity { margin-top: 22px; }
+    .identity h2 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; letter-spacing: -0.055em; }
+    .role { margin: 10px 0 0; color: #ffd8a8; font-size: 1.05rem; font-weight: 720; }
+    .bio { max-width: 520px; margin: 14px 0 16px; color: rgba(255, 255, 255, 0.78); font-size: 0.88rem; }
+
+    .event-note {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 11px 12px;
+      background: rgba(246, 189, 96, 0.14);
+      border: 1px solid rgba(255, 216, 168, 0.22);
+      border-radius: 14px;
+    }
+
+    .event-note svg { width: 19px; height: 19px; color: #ffd8a8; }
+    .event-note strong, .event-note span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-note strong { color: white; font-size: 0.8rem; }
+    .event-note span { color: rgba(255, 255, 255, 0.68); font-size: 0.72rem; }
+
+    .contact-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .contact-link {
+      display: flex;
+      min-width: 0;
+      min-height: 46px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      text-decoration: none;
+      transition: background 180ms ease, transform 180ms ease;
+    }
+
+    .contact-link:hover { background: rgba(255, 255, 255, 0.17); transform: translateY(-2px); }
+    .contact-link svg { flex: 0 0 auto; width: 18px; height: 18px; }
+    .contact-link span { overflow: hidden; font-size: 0.78rem; font-weight: 670; text-overflow: ellipsis; white-space: nowrap; }
+
+    .qr-panel { padding: 22px; }
+    .qr-layout { display: grid; grid-template-columns: 212px 1fr; gap: 20px; align-items: center; }
+    .qr-box {
+      display: grid;
+      width: 212px;
+      height: 212px;
+      place-items: center;
+      overflow: hidden;
+      background: white;
+      border: 8px solid white;
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(66, 72, 116, 0.13);
+    }
+
+    #qrCode img, #qrCode canvas { display: block; width: 196px !important; height: 196px !important; }
+    .qr-copy h3 { margin: 0; font-size: 1.14rem; letter-spacing: -0.025em; }
+    .qr-copy p { margin: 6px 0 14px; color: var(--muted); font-size: 0.8rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .action-button {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 14px;
+      color: white;
+      background: var(--terracotta);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 780;
+      transition: box-shadow 180ms ease, transform 180ms ease;
+    }
+
+    .action-button.secondary { color: var(--indigo); background: var(--cream); }
+    .action-button:hover { box-shadow: 0 9px 20px rgba(231, 111, 81, 0.2); transform: translateY(-2px); }
+    .action-button svg { width: 17px; height: 17px; }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      padding: 12px 16px;
+      color: white;
+      background: var(--ink);
+      border-radius: 13px;
+      box-shadow: 0 15px 35px rgba(32, 34, 52, 0.22);
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @keyframes drift { to { transform: translate3d(18px, 28px, 0) rotate(18deg); border-radius: 58% 42% 35% 65%; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 920px) {
+      .workspace { width: min(100%, 620px); }
+      .preview-stack { grid-row: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 20px; }
+      .topbar { gap: 8px; margin-bottom: 24px; }
+      .topbar-actions { gap: 6px; }
+      .brand { gap: 8px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand-copy strong { font-size: 0.82rem; }
+      .brand-copy span { display: none; }
+      .saved-state { font-size: 0.76rem; }
+      .saved-state { display: none; }
+      .install-button { width: 36px; min-height: 38px; padding: 0; justify-content: center; }
+      .install-button span { display: none; }
+      .qr-button { width: 36px; min-height: 38px; padding: 0; justify-content: center; }
+      .qr-button span { display: none; }
+      .edit-button { width: 36px; min-height: 38px; padding: 0; justify-content: center; }
+      .edit-button span { display: none; }
+      .intro { margin-bottom: 18px; }
+      .intro p:last-child { font-size: 0.88rem; }
+      .editor {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 88vh;
+        border-radius: 24px 24px 0 0;
+        transform: translateY(100%);
+      }
+      .editor.open { transform: translateY(0); }
+      .editor, .qr-panel { padding: 18px; }
+      .section-head { align-items: flex-start; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .photo-row { align-items: flex-start; }
+      .contact-card { min-height: 0; padding: 22px; }
+      .avatar { width: 82px; height: 82px; border-radius: 24px; }
+      .contact-list { grid-template-columns: 1fr; }
+      .qr-layout { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .actions { justify-content: center; }
+      .toast { right: 12px; bottom: 12px; left: 12px; text-align: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">QC</div>
+        <div class="brand-copy">
+          <strong>QuickConnect</strong>
+          <span>Edit once. Share anywhere.</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="saved-state" id="savedState" role="status">Saved in this browser</div>
+        <button class="install-button" id="installApp" type="button" aria-label="Install app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+          <span>Install</span>
+        </button>
+        <button class="qr-button" id="openQr" type="button" aria-controls="qrModal" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M16 16h2v2h-2zM22 16v5M16 22h5M22 22h1M12 3v4M12 11v2M8 12h2M14 12h2M12 16v5"/></svg>
+          <span>QR</span>
+        </button>
+        <button class="edit-button" id="openEditor" type="button" aria-controls="editorPanel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Edit details</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">Event-ready vCard</p>
+        <h1 id="pageTitle">Meet. Scan. <span>Connect.</span></h1>
+        <p>Edit your details anytime. Your card updates instantly.</p>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="editor-backdrop" id="editorBackdrop"></div>
+      <section class="panel editor" id="editorPanel" aria-labelledby="editorTitle" aria-hidden="true">
+        <div class="section-head">
+          <div>
+            <h2 id="editorTitle">Edit your details</h2>
+            <p>Changes are saved automatically.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="ghost-button" id="resetButton" type="button">Reset</button>
+            <button class="editor-close" id="closeEditor" type="button" aria-label="Close editor">&times;</button>
+          </div>
+        </div>
+
+        <div class="photo-row">
+          <div class="photo-thumb" id="photoThumb" aria-hidden="true">AB</div>
+          <div class="photo-copy">
+            <strong>Profile photo</strong>
+            <span>Optional · JPG, PNG, or WebP</span>
+            <label class="upload-label">Choose photo<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <button class="remove-photo" id="removePhoto" type="button">Remove photo</button>
+          </div>
+        </div>
+
+        <form id="detailsForm" class="form-grid" autocomplete="on">
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="jobTitle">Job title</label>
+            <input id="jobTitle" name="jobTitle" type="text" autocomplete="organization-title">
+          </div>
+          <div class="field wide">
+            <label for="organization">Organization / availability</label>
+            <input id="organization" name="organization" type="text" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="event">Event</label>
+            <input id="event" name="event" type="text" placeholder="Event name">
+          </div>
+          <div class="field">
+            <label for="eventPlace">Event place</label>
+            <input id="eventPlace" name="eventPlace" type="text" placeholder="Venue or location">
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel">
+          </div>
+          <div class="field">
+            <label for="whatsapp">WhatsApp</label>
+            <input id="whatsapp" name="whatsapp" type="tel">
+          </div>
+          <div class="field wide">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email">
+          </div>
+          <div class="field wide">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="url" autocomplete="url">
+          </div>
+          <div class="field wide">
+            <label for="address">Address <span class="hint">(optional)</span></label>
+            <input id="address" name="address" type="text" autocomplete="street-address" placeholder="City, state, country">
+          </div>
+          <div class="field wide">
+            <label for="bio">Short bio</label>
+            <textarea id="bio" name="bio"></textarea>
+          </div>
+          <div class="field wide">
+            <label for="linkedin">LinkedIn</label>
+            <input id="linkedin" name="linkedin" type="url">
+          </div>
+          <div class="field wide">
+            <label for="github">GitHub</label>
+            <input id="github" name="github" type="url">
+          </div>
+        </form>
+      </section>
+
+      <aside class="preview-stack" aria-label="Live contact preview">
+        <section class="contact-card" aria-labelledby="previewName">
+          <div class="card-top">
+            <div class="avatar" id="avatar">AB</div>
+            <div class="availability" id="previewOrg">Actively looking</div>
+          </div>
+          <div class="identity">
+            <h2 id="previewName">Akash Bhalshankar</h2>
+            <p class="role" id="previewRole">AI Engineer</p>
+            <p class="bio" id="previewBio"></p>
+          </div>
+          <div class="event-note" id="eventNote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            <div>
+              <strong id="previewEvent">React Hyderabad</strong>
+              <span id="previewEventPlace">Tech Mahindra Auditorium</span>
+            </div>
+          </div>
+          <div class="contact-list">
+            <a class="contact-link" id="emailLink" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span id="previewEmail"></span>
+            </a>
+            <a class="contact-link" id="phoneLink" href="#">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg><span id="previewPhone"></span>
+            </a>
+            <a class="contact-link" id="websiteLink" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg><span id="previewWebsite"></span>
+            </a>
+            <a class="contact-link" id="whatsappLink" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.8-4.5A8.7 8.7 0 1 1 21 11.5Z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5"/></svg><span>WhatsApp</span>
+            </a>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <div class="qr-modal-backdrop" id="qrBackdrop"></div>
+  <section class="panel qr-modal" id="qrModal" aria-labelledby="qrTitle" aria-hidden="true">
+    <div class="qr-modal-head">
+      <h3 id="qrTitle">Scan to connect</h3>
+      <button class="editor-close" id="closeQr" type="button" aria-label="Close QR">&times;</button>
+    </div>
+    <div class="qr-box"><div id="qrCode" aria-label="QR code containing contact details"></div></div>
+    <div class="actions">
+      <button class="action-button" id="downloadQr" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download
+      </button>
+      <button class="action-button secondary" id="downloadVcard" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Save contact
+      </button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "akash-vcard-details-v1";
+      const PHOTO_KEY = "akash-vcard-photo-v1";
+      const defaults = {
+        fullName: "Akash Bhalshankar",
+        jobTitle: "AI Engineer",
+        organization: "Actively looking",
+        event: "React Hyderabad",
+        eventPlace: "Tech Mahindra Auditorium",
+        phone: "+91 9014160774",
+        whatsapp: "+91 9014160774",
+        email: "akashbhalshankar07@gmail.com",
+        website: "https://akashbhalshankar.com",
+        address: "",
+        bio: "AI Engineer (~2 yrs, ex-UBS) | LangGraph, RAG & FastAPI | Immediate Joiner — Open to AI/GenAI Roles & Referrals (akashbhalshankar.com)",
+        linkedin: "https://www.linkedin.com/in/akash-bhalshanakar",
+        github: "https://github.com/AkashBhalshankar/AkashBhalshankar"
+      };
+
+      const form = document.getElementById("detailsForm");
+      const fields = Object.keys(defaults);
+      const getField = (name) => document.getElementById(name);
+      const savedState = document.getElementById("savedState");
+      const qrContainer = document.getElementById("qrCode");
+      const toast = document.getElementById("toast");
+      let photoData = localStorage.getItem(PHOTO_KEY) || "";
+      let qrTimer;
+      let toastTimer;
+      let installPrompt;
+
+      const installButton = document.getElementById("installApp");
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.classList.add("visible");
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) return;
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.classList.remove("visible");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.classList.remove("visible");
+        showToast("App installed.");
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+          console.error("Service worker registration failed:", error);
+        });
+      }
+
+      function safeParse(value) {
+        try { return JSON.parse(value); } catch { return null; }
+      }
+
+      function getDetails() {
+        return Object.fromEntries(fields.map((name) => [name, getField(name).value.trim()]));
+      }
+
+      function initials(name) {
+        return (name || "Digital Card").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+      }
+
+      function phoneDigits(value) {
+        return value.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+      }
+
+      function displayHost(value) {
+        try { return new URL(value).hostname.replace(/^www\./, ""); } catch { return value || "Website"; }
+      }
+
+      function normalizeUrl(value) {
+        if (!value) return "#";
+        return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+      }
+
+      function escapeVcard(value = "") {
+        return String(value)
+          .replace(/\\/g, "\\\\")
+          .replace(/\n/g, "\\n")
+          .replace(/,/g, "\\,")
+          .replace(/;/g, "\\;");
+      }
+
+      function foldedLine(line) {
+        const chunks = [];
+        let remaining = line;
+        while (remaining.length > 72) {
+          chunks.push(remaining.slice(0, 72));
+          remaining = " " + remaining.slice(72);
+        }
+        chunks.push(remaining);
+        return chunks.join("\r\n");
+      }
+
+      function buildVcard(data) {
+        const nameParts = data.fullName.split(/\s+/).filter(Boolean);
+        const family = nameParts.length > 1 ? nameParts.pop() : "";
+        const given = nameParts.join(" ") || data.fullName;
+        const note = [
+          data.bio,
+          data.event && `Event: ${data.event}`,
+          data.eventPlace && `Event place: ${data.eventPlace}`
+        ].filter(Boolean).join("\n");
+        const phone = phoneDigits(data.phone);
+        const whatsapp = phoneDigits(data.whatsapp);
+        const phoneLines = phone && whatsapp && phone === whatsapp
+          ? [`TEL;TYPE=CELL,VOICE,WHATSAPP:${escapeVcard(phone)}`]
+          : [
+              phone && `TEL;TYPE=CELL,VOICE:${escapeVcard(phone)}`,
+              whatsapp && `TEL;TYPE=CELL,WHATSAPP:${escapeVcard(whatsapp)}`
+            ].filter(Boolean);
+        const lines = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          `N:${escapeVcard(family)};${escapeVcard(given)};;;`,
+          `FN:${escapeVcard(data.fullName)}`,
+          data.jobTitle && `TITLE:${escapeVcard(data.jobTitle)}`,
+          data.organization && `ORG:${escapeVcard(data.organization)}`,
+          ...phoneLines,
+          data.email && `EMAIL:${escapeVcard(data.email)}`,
+          data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
+          data.linkedin && `URL:${escapeVcard(normalizeUrl(data.linkedin))}`,
+          data.github && `URL:${escapeVcard(normalizeUrl(data.github))}`,
+          data.address && `ADR;TYPE=HOME:;;${escapeVcard(data.address)};;;;`,
+          data.event && `X-EVENT:${escapeVcard(data.event)}`,
+          data.eventPlace && `X-EVENT-PLACE:${escapeVcard(data.eventPlace)}`,
+          note && `NOTE:${escapeVcard(note)}`,
+          "END:VCARD"
+        ].filter(Boolean);
+        return lines.join("\r\n");
+      }
+
+      function buildQrVcard(data) {
+        const nameParts = data.fullName.split(/\s+/).filter(Boolean);
+        const family = nameParts.length > 1 ? nameParts.pop() : "";
+        const given = nameParts.join(" ") || data.fullName;
+        const note = [
+          data.jobTitle,
+          data.event && `Event: ${data.event}`,
+          data.eventPlace && `Place: ${data.eventPlace}`
+        ].filter(Boolean).join("\n");
+        const phone = phoneDigits(data.phone);
+        const lines = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          `N:${escapeVcard(family)};${escapeVcard(given)};;;`,
+          `FN:${escapeVcard(data.fullName)}`,
+          phone && `TEL;TYPE=CELL:${escapeVcard(phone)}`,
+          data.email && `EMAIL:${escapeVcard(data.email)}`,
+          data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
+          note && `NOTE:${escapeVcard(note)}`,
+          "END:VCARD"
+        ].filter(Boolean);
+        return lines.join("\r\n");
+      }
+
+      function renderPhoto() {
+        const nameInitials = initials(getField("fullName").value);
+        const avatar = document.getElementById("avatar");
+        const thumb = document.getElementById("photoThumb");
+        [avatar, thumb].forEach((element) => {
+          element.innerHTML = photoData ? `<img src="${photoData}" alt="">` : nameInitials;
+        });
+        document.getElementById("removePhoto").classList.toggle("visible", Boolean(photoData));
+      }
+
+      function setLink(id, href, visible = true) {
+        const element = document.getElementById(id);
+        element.href = href || "#";
+        element.style.display = visible ? "flex" : "none";
+      }
+
+      function renderQr(vcard) {
+        qrContainer.innerHTML = "";
+        if (typeof QRCode === "undefined") {
+          qrContainer.textContent = "QR unavailable";
+          return;
+        }
+        try {
+          new QRCode(qrContainer, {
+            text: vcard,
+            width: 196,
+            height: 196,
+            colorDark: "#202234",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } catch (error) {
+          console.error("QR generation failed:", error);
+          qrContainer.textContent = "QR is too large. Shorten the bio or links.";
+        }
+      }
+
+      function updatePreview({ save = true } = {}) {
+        const data = getDetails();
+        document.getElementById("previewName").textContent = data.fullName || "Your name";
+        document.getElementById("previewRole").textContent = data.jobTitle || "Your role";
+        document.getElementById("previewOrg").textContent = data.organization || "Available to connect";
+        document.getElementById("previewBio").textContent = data.bio || "Add a short introduction about yourself.";
+        document.getElementById("previewEvent").textContent = data.event || "Event";
+        document.getElementById("previewEventPlace").textContent = data.eventPlace || "Venue not set";
+        document.getElementById("eventNote").style.display = (data.event || data.eventPlace) ? "grid" : "none";
+        document.getElementById("previewEmail").textContent = data.email || "Email";
+        document.getElementById("previewPhone").textContent = data.phone || "Phone";
+        document.getElementById("previewWebsite").textContent = displayHost(data.website);
+        setLink("emailLink", data.email ? `mailto:${data.email}` : "#", Boolean(data.email));
+        setLink("phoneLink", data.phone ? `tel:${phoneDigits(data.phone)}` : "#", Boolean(data.phone));
+        setLink("websiteLink", normalizeUrl(data.website), Boolean(data.website));
+        setLink("whatsappLink", data.whatsapp ? `https://wa.me/${phoneDigits(data.whatsapp).replace(/\D/g, "")}` : "#", Boolean(data.whatsapp));
+        renderPhoto();
+
+        clearTimeout(qrTimer);
+        qrTimer = setTimeout(() => renderQr(buildQrVcard(data)), 100);
+
+        if (save) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          savedState.textContent = "Saved just now";
+          setTimeout(() => { savedState.textContent = "Saved in this browser"; }, 1200);
+        }
+      }
+
+      function hydrate() {
+        const stored = safeParse(localStorage.getItem(STORAGE_KEY));
+        const values = { ...defaults, ...(stored || {}) };
+        if (stored && stored.bio && stored.bio.startsWith("AI Engineer (~2 yrs, ex-UBS)")) {
+          values.bio = defaults.bio;
+        }
+        fields.forEach((name) => { getField(name).value = values[name] || ""; });
+        updatePreview({ save: false });
+      }
+
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add("show");
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      form.addEventListener("input", () => updatePreview());
+      form.addEventListener("submit", (event) => event.preventDefault());
+
+      document.getElementById("photoInput").addEventListener("change", (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) { showToast("Please choose an image file."); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const image = new Image();
+          image.onload = () => {
+            const maxSize = 640;
+            const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(image.width * scale);
+            canvas.height = Math.round(image.height * scale);
+            canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+            photoData = canvas.toDataURL("image/jpeg", 0.84);
+            try {
+              localStorage.setItem(PHOTO_KEY, photoData);
+              renderPhoto();
+              showToast("Profile photo updated.");
+            } catch {
+              photoData = "";
+              showToast("This photo is too large for browser storage.");
+            }
+          };
+          image.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = "";
+      });
+
+      document.getElementById("removePhoto").addEventListener("click", () => {
+        photoData = "";
+        localStorage.removeItem(PHOTO_KEY);
+        renderPhoto();
+        showToast("Profile photo removed.");
+      });
+
+      const editor = document.getElementById("editorPanel");
+      const editorBackdrop = document.getElementById("editorBackdrop");
+      const openEditor = document.getElementById("openEditor");
+      const closeEditor = document.getElementById("closeEditor");
+
+      function setEditorOpen(open) {
+        editor.classList.toggle("open", open);
+        editorBackdrop.classList.toggle("open", open);
+        editor.setAttribute("aria-hidden", String(!open));
+        openEditor.setAttribute("aria-expanded", String(open));
+        document.body.style.overflow = open ? "hidden" : "";
+        if (open) closeEditor.focus();
+        else openEditor.focus();
+      }
+
+      openEditor.addEventListener("click", () => setEditorOpen(true));
+      closeEditor.addEventListener("click", () => setEditorOpen(false));
+      editorBackdrop.addEventListener("click", () => setEditorOpen(false));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && editor.classList.contains("open")) setEditorOpen(false);
+      });
+
+      const qrModal = document.getElementById("qrModal");
+      const qrBackdrop = document.getElementById("qrBackdrop");
+      const openQr = document.getElementById("openQr");
+      const closeQr = document.getElementById("closeQr");
+
+      function setQrOpen(open) {
+        qrModal.classList.toggle("open", open);
+        qrBackdrop.classList.toggle("open", open);
+        qrModal.setAttribute("aria-hidden", String(!open));
+        openQr.setAttribute("aria-expanded", String(open));
+        document.body.style.overflow = open ? "hidden" : "";
+        if (open) closeQr.focus();
+        else openQr.focus();
+      }
+
+      openQr.addEventListener("click", () => setQrOpen(true));
+      closeQr.addEventListener("click", () => setQrOpen(false));
+      qrBackdrop.addEventListener("click", () => setQrOpen(false));
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && qrModal.classList.contains("open")) setQrOpen(false);
+      });
+
+      document.getElementById("resetButton").addEventListener("click", () => {
+        if (!window.confirm("Reset all text fields to Akash's original details?")) return;
+        fields.forEach((name) => { getField(name).value = defaults[name]; });
+        updatePreview();
+        showToast("Default details restored.");
+      });
+
+      document.getElementById("downloadVcard").addEventListener("click", () => {
+        const vcard = buildVcard(getDetails());
+        downloadBlob(new Blob([vcard], { type: "text/vcard;charset=utf-8" }), "akash-bhalshankar.vcf");
+        showToast("Contact file downloaded.");
+      });
+
+      document.getElementById("downloadQr").addEventListener("click", () => {
+        if (typeof QRCode === "undefined") { showToast("QR code is still loading. Please try again."); return; }
+        const source = document.createElement("div");
+        source.style.position = "fixed";
+        source.style.left = "-9999px";
+        document.body.appendChild(source);
+        try {
+          new QRCode(source, {
+            text: buildQrVcard(getDetails()),
+            width: 896,
+            height: 896,
+            colorDark: "#202234",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } catch (error) {
+          source.remove();
+          console.error("QR download generation failed:", error);
+          showToast("Could not generate this QR. Shorten the event details.");
+          return;
+        }
+        const sourceCanvas = source.querySelector("canvas");
+        if (!sourceCanvas) { source.remove(); showToast("Could not prepare the QR image."); return; }
+        const output = document.createElement("canvas");
+        output.width = 1024;
+        output.height = 1024;
+        const context = output.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, output.width, output.height);
+        context.drawImage(sourceCanvas, 64, 64, 896, 896);
+        const dataUrl = output.toDataURL("image/png");
+        source.remove();
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "akash-bhalshankar-vcard-qr.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast("QR code downloaded as PNG.");
+      });
+
+      hydrate();
+    })();
+  </script>
+</body>
+</html>
