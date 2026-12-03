@@ -615,6 +615,10 @@
     }
 
     @media (max-width: 600px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
       .shell { width: min(100% - 20px, 1180px); padding-top: 20px; }
       .topbar { gap: 8px; margin-bottom: 24px; }
       .topbar-actions { gap: 6px; }
