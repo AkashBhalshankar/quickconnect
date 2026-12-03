@@ -14,8 +14,8 @@ Paper cards get lost, and typing contact details takes time. QuickConnect gives 
 
 - **Personalized card:** Add your name, role, organization, bio, photo, phone, WhatsApp, email, website, address, LinkedIn, GitHub, and event details.
 - **Live preview:** See your card update as you edit.
-- **QR sharing:** Generate a QR code containing your contact details and download it to share.
-- **Save contact:** Export your details as a vCard (`.vcf`) for an easy add-to-contacts flow.
+- **QR sharing 📱:** Generate a QR code containing your contact details and download it to share.
+- **Save contact 📇:** Export your details as a vCard (`.vcf`) for an easy add-to-contacts flow.
 - **Installable app:** Install QuickConnect on supported devices and use its cached app shell.
 - **Responsive layout:** Use it on desktop or mobile.
 
@@ -26,6 +26,6 @@ Paper cards get lost, and typing contact details takes time. QuickConnect gives 
 3. Open **QR** to show or download your code, or save your contact as a vCard.
 4. Install QuickConnect from your browser if the install option is available.
 
-## Your data
+## Your data 🔒
 
 Your edited details and optional profile photo are saved in your browser on your device; they are not synced to an account. Clearing the browser's site data will remove the saved copy. The QR code contains the contact details used to build your vCard, so check what you have entered before sharing it.
