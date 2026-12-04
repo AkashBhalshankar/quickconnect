@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#f4a261">
   <meta name="description" content="QuickConnect editable digital contact card.">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -203,6 +203,8 @@
     .qr-modal .actions { justify-content: center; }
     .qr-modal.fs { width: min(560px, calc(100% - 16px)); }
     .qr-modal.fs .qr-box { width: min(500px, 100%); }
+    .qr-modal.holo #qrCode canvas { animation: holoShift 7s ease-in-out infinite; }
+    @keyframes holoShift { 0%, 100% { filter: hue-rotate(-45deg) saturate(1.2); } 50% { filter: hue-rotate(45deg) saturate(1.2); } }
 
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
     .section-head h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
@@ -260,6 +262,7 @@
       border: 1px solid var(--line);
       border-radius: 8px;
       outline: none;
+      font-size: 16px; /* under 16px makes iOS zoom the page on focus and not zoom back */
       transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
     }
     textarea { min-height: 104px; resize: vertical; }
@@ -536,7 +539,10 @@
       gap: 12px;
       width: min(100%, 520px);
       margin: 0 auto;
-      padding: 20px;
+      max-height: 90dvh;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 16px 16px 0 0;
@@ -550,6 +556,10 @@
     .sheet-row.two { grid-template-columns: 1fr 1fr; }
     .sheet .action-button { min-height: 44px; }
     .mic[hidden] { display: none; }
+    .mic.listening { color: var(--on-accent); background: var(--accent); }
+    .mic.listening::before { content: ""; width: 8px; height: 8px; margin-right: 8px; background: currentColor; border-radius: 50%; animation: micPulse 1s ease-in-out infinite; }
+    @keyframes micPulse { 50% { opacity: 0.25; } }
+    body.sheet-open .toast { bottom: auto; top: 12px; }
 
     .toast {
       position: fixed;
@@ -914,6 +924,9 @@
         <option value="pixel">Pixel { }</option>
         <option value="terminal">Terminal &gt;_</option>
         <option value="neon">Neon &lt;/&gt;</option>
+        <option value="aurora">Aurora</option>
+        <option value="sticker">Sticker</option>
+        <option value="holo">Holo (moves on screen)</option>
         <option value="liquid">Liquid</option>
         <option value="sunset">Sunset fade</option>
         <option value="y2k">Y2K bubble</option>
@@ -925,6 +938,8 @@
     <label class="logo-toggle"><input type="checkbox" id="swapToggle"> Swap mode (they save you, then send their details back)</label>
     <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (contact basics + where we met; scans faster)</label>
     <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
+    <label class="logo-toggle">Center emoji <input id="emojiInput" type="text" maxlength="8" placeholder="Initials" aria-label="Center emoji" style="width: 88px; text-align: center"></label>
+    <label class="logo-toggle"><input type="checkbox" id="frameToggle"> Frame and caption on the downloaded image</label>
     <div class="actions">
       <button class="action-button" id="shareCard" type="button">Share</button>
       <button class="action-button secondary" id="fullscreenQr" type="button">Show to scan</button>
@@ -1203,6 +1218,9 @@
         y2k: { fg: ["#7a0bc0", "#c40063"], bg: "#fdeeff", shape: "dot", eyes: "round", badge: "xo", badgeBg: ["#7a0bc0", "#c40063"], badgeFg: "#ffffff", mono: false },
         mint: { fg: ["#0b5a3c", "#0a6f78"], bg: "#eafaf1", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#0b5a3c", "#0a6f78"], badgeFg: "#eafaf1", mono: false },
         gameboy: { fg: ["#0f380f"], bg: "#c9de86", shape: "pixel", badge: "P1", badgeBg: ["#0f380f"], badgeFg: "#c9de86", mono: true },
+        aurora: { fg: ["#c2185b", "#6a1b9a", "#1565c0", "#00796b"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#6a1b9a", "#1565c0"], badgeFg: "#ffffff", mono: false },
+        sticker: { fg: ["#14121f"], bg: "#ffe45c", shape: "round", eyes: "round", ghost: "#8b6cff", ghostOffset: [0.4, 0.4], badge: null, badgeBg: ["#14121f"], badgeFg: "#ffe45c", mono: false },
+        holo: { fg: ["#b0003a", "#7b1fa2", "#0d47a1", "#006064", "#1b5e20"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#7b1fa2", "#0d47a1"], badgeFg: "#ffffff", mono: false },
         glitch: { fg: ["#141414"], bg: "#ffffff", shape: "pixel", ghost: "rgba(0, 200, 230, 0.8)", badge: "404", badgeBg: ["#141414"], badgeFg: "#ffffff", mono: true }
       };
 
@@ -1261,7 +1279,8 @@
         };
         if (style.ghost) {
           ctx.fillStyle = style.ghost;
-          drawModules(Math.round(cell * 0.35), Math.round(cell * 0.2));
+          const go = style.ghostOffset || [0.35, 0.2];
+          drawModules(Math.round(cell * go[0]), Math.round(cell * go[1]));
         }
         ctx.fillStyle = paint(style.fg);
         drawModules(0, 0);
@@ -1287,10 +1306,11 @@
           ctx.beginPath();
           ctx.roundRect(x, x, box, box, box * 0.2);
           ctx.fill();
-          const label = style.badge || initials(getField("fullName").value) || "QC";
+          const emoji = (prefs.emoji || "").trim();
+          const label = emoji || style.badge || initials(getField("fullName").value) || "QC";
           ctx.fillStyle = style.badgeFg;
-          const family = style.mono ? "ui-monospace, Consolas, monospace" : "Inter, system-ui, sans-serif";
-          ctx.font = `800 ${Math.round(box * (label.length > 2 ? 0.34 : 0.46))}px ${family}`;
+          const family = emoji ? '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' : style.mono ? "ui-monospace, Consolas, monospace" : "Inter, system-ui, sans-serif";
+          ctx.font = emoji ? `${Math.round(box * 0.56)}px ${family}` : `800 ${Math.round(box * (label.length > 2 ? 0.34 : 0.46))}px ${family}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText(label, size / 2, size / 2 + box * 0.03);
@@ -1300,6 +1320,7 @@
 
       function renderQr(vcard) {
         qrContainer.innerHTML = "";
+        qrModal.classList.toggle("holo", prefs.qrStyle === "holo");
         if (typeof qrcode === "undefined") {
           qrContainer.textContent = "QR unavailable";
           return;
@@ -1482,7 +1503,7 @@
       // ---- Preferences: theme, dark mode, QR logo ----
       const PREFS_KEY = "akash-vcard-prefs-v1";
       const accents = ["sunset", "ocean", "forest", "grape", "rose"];
-      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, emoji: "", frame: true, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
         ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
       if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
 
@@ -1495,6 +1516,8 @@
         document.getElementById("logoToggle").checked = Boolean(prefs.logo);
         document.getElementById("quickToggle").checked = Boolean(prefs.quick);
         document.getElementById("swapToggle").checked = Boolean(prefs.swap);
+        document.getElementById("frameToggle").checked = prefs.frame !== false;
+        document.getElementById("emojiInput").value = prefs.emoji || "";
         document.getElementById("qrStyle").value = qrStyles[prefs.qrStyle] ? prefs.qrStyle : "classic";
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = prefs.dark ? "#14151f" : getComputedStyle(root).getPropertyValue("--orange").trim() || "#f4a261";
@@ -1530,6 +1553,13 @@
         savePrefs();
         updatePreview({ save: false });
         renderEventMode();
+      });
+      document.getElementById("frameToggle").addEventListener("change", (event) => { prefs.frame = event.target.checked; savePrefs(); });
+      document.getElementById("emojiInput").addEventListener("input", (event) => {
+        prefs.emoji = Array.from(event.target.value.trim()).slice(0, 2).join("");
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        if (prefs.emoji && !prefs.logo) { prefs.logo = true; savePrefs(); }
+        updatePreview({ save: false });
       });
       document.getElementById("logoToggle").addEventListener("change", (event) => {
         prefs.logo = event.target.checked;
@@ -1909,6 +1939,8 @@
       function setSheet(open) {
         sheet.classList.toggle("open", open);
         sheetBackdrop.classList.toggle("open", open);
+        document.body.classList.toggle("sheet-open", open);
+        if (!open) { try { activeRec && activeRec.abort(); } catch {} }
         if (open) setTimeout(() => document.getElementById("qaName").focus(), 120);
       }
       document.getElementById("emAdd").addEventListener("click", () => setSheet(true));
@@ -1924,19 +1956,24 @@
       const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
       const mic = document.getElementById("qaMic");
       if (Speech) mic.hidden = false;
+      let activeRec = null;
       mic.addEventListener("click", () => {
+        if (activeRec) { try { activeRec.stop(); } catch {} return; }
         try {
           const rec = new Speech();
+          activeRec = rec;
           rec.lang = navigator.language || "en-IN";
           rec.interimResults = false;
           rec.onresult = (e) => {
             const note = document.getElementById("qaNote");
             note.value = `${note.value} ${e.results[0][0].transcript}`.trim().slice(0, 160);
           };
-          rec.onerror = () => showToast("Voice input is not available");
+          rec.onerror = (e) => { if (e.error !== "aborted" && e.error !== "no-speech") showToast("Voice input is not available"); };
+          rec.onend = () => { activeRec = null; mic.classList.remove("listening"); mic.textContent = "Voice"; };
           rec.start();
-          showToast("Listening...");
-        } catch { showToast("Voice input is not available"); }
+          mic.classList.add("listening");
+          mic.textContent = "Listening";
+        } catch { activeRec = null; showToast("Voice input is not available"); }
       });
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
@@ -2279,12 +2316,27 @@
           return;
         }
         const output = document.createElement("canvas");
+        const st = qrStyles[prefs.qrStyle] || qrStyles.classic;
+        const framed = prefs.frame !== false;
         output.width = 1024;
-        output.height = 1024;
+        output.height = framed ? 1240 : 1024;
         const context = output.getContext("2d");
-        context.fillStyle = "#ffffff";
+        context.fillStyle = framed ? st.bg : "#ffffff";
         context.fillRect(0, 0, output.width, output.height);
         context.drawImage(sourceCanvas, 64, 64, 896, 896);
+        if (framed) {
+          const d = getDetails();
+          const ink = st.fg[0];
+          context.fillStyle = ink;
+          context.textAlign = "center";
+          context.textBaseline = "alphabetic";
+          context.font = "800 72px Inter, system-ui, sans-serif";
+          context.fillText("Scan to connect", 512, 1068);
+          context.globalAlpha = 0.75;
+          context.font = "500 36px ui-monospace, Consolas, monospace";
+          context.fillText([d.fullName, d.event].filter(Boolean).join("  ·  ").slice(0, 52), 512, 1136);
+          context.globalAlpha = 1;
+        }
         const dataUrl = output.toDataURL("image/png");
         const link = document.createElement("a");
         link.href = dataUrl;
