@@ -860,12 +860,8 @@
             <label class="toggle"><input type="checkbox" id="darkToggle"> Dark mode</label>
           </div>
           <div class="style-row vibes" id="vibes">
-            <p class="vibe-label">Vibe (sets your status on the card)</p>
-            <button class="vibe" type="button" data-vibe="Open to work">Open to work</button>
-            <button class="vibe" type="button" data-vibe="Hiring">Hiring</button>
-            <button class="vibe" type="button" data-vibe="Freelancing">Freelancing</button>
-            <button class="vibe" type="button" data-vibe="Down to collab">Down to collab</button>
-            <button class="vibe" type="button" data-vibe="Here to learn">Here to learn</button>
+            <p class="vibe-label">Status on the card</p>
+            <button class="vibe" type="button" data-vibe="Actively looking">Actively looking</button>
           </div>
         </section>
 
@@ -943,6 +939,7 @@
     <div class="actions">
       <button class="action-button" id="shareCard" type="button">Share</button>
       <button class="action-button secondary" id="fullscreenQr" type="button">Show to scan</button>
+      <button class="action-button secondary" id="lockImg" type="button">Lock screen image</button>
       <button class="action-button secondary" id="writeNfc" type="button" hidden>Write NFC tag</button>
       <button class="action-button" id="downloadQr" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download
@@ -2193,7 +2190,7 @@
         chip.classList.remove("bump");
         void chip.offsetWidth;
         chip.classList.add("bump");
-        showToast(`Vibe set: ${el.dataset.vibe}`);
+        showToast(`Status set: ${el.dataset.vibe}`);
         buzz();
       }));
 
@@ -2305,6 +2302,48 @@
         buzz();
       });
 
+      document.getElementById("lockImg").addEventListener("click", () => {
+        if (typeof qrcode === "undefined") { showToast("QR code is still loading. Please try again"); return; }
+        let qrc;
+        try { qrc = makeQrCanvas(qrPayload(), 900, prefs.logo); }
+        catch { showToast("QR payload too long. Turn on Quick scan"); return; }
+        const css = getComputedStyle(document.documentElement);
+        const v = (name) => css.getPropertyValue(name).trim();
+        const W = 1170, H = 2532;
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const c = canvas.getContext("2d");
+        const bg = c.createLinearGradient(0, 0, W * 0.4, H);
+        bg.addColorStop(0, v("--card-1")); bg.addColorStop(0.6, v("--card-2")); bg.addColorStop(1, v("--card-3"));
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        const d = getDetails();
+        c.textAlign = "center"; c.fillStyle = "#ffffff";
+        c.font = "600 76px Inter, system-ui, sans-serif";
+        c.fillText(d.fullName, W / 2, 880);
+        c.globalAlpha = 0.75;
+        c.font = "500 38px ui-monospace, Consolas, monospace";
+        c.fillText([d.jobTitle, d.event].filter(Boolean).join("  ·  ").slice(0, 48), W / 2, 950);
+        c.globalAlpha = 1;
+        const panel = 980, px = (W - panel) / 2, py = 1030;
+        c.fillStyle = "#ffffff";
+        c.beginPath(); c.roundRect(px, py, panel, panel, 56); c.fill();
+        c.drawImage(qrc, px + 40, py + 40, 900, 900);
+        c.globalAlpha = 0.8;
+        c.fillStyle = "#ffffff";
+        c.font = "500 42px Inter, system-ui, sans-serif";
+        c.fillText("Scan to connect", W / 2, py + panel + 90);
+        c.globalAlpha = 1;
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "quickconnect-lock-screen.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast("Saved. Set it as your lock screen wallpaper in Photos");
+        bump("downloads");
+        buzz();
+      });
+
       document.getElementById("downloadQr").addEventListener("click", () => {
         if (typeof qrcode === "undefined") { showToast("QR code is still loading. Please try again"); return; }
         let sourceCanvas;
@@ -2410,6 +2449,9 @@
       hydrate();
       renderLevel();
       initSwap();
+      const launch = new URLSearchParams(location.search);
+      if (launch.get("qr") === "1") setTimeout(() => { openQr.click(); setFullscreenQr(true); }, 300);
+      if (launch.get("add") === "1") setTimeout(() => setSheet(true), 300);
       const waiting = met.filter((m) => !m.followed && waitingDays(m) >= 1).length;
       if (waiting) setTimeout(() => showToast(`${waiting} ${waiting === 1 ? "person is" : "people are"} waiting for a follow-up`), 1200);
     })();
