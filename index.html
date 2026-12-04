@@ -27,7 +27,40 @@
       --shadow: 0 24px 70px rgba(70, 45, 33, 0.14);
       --radius-lg: 30px;
       --radius-md: 20px;
+      --card-glow: rgba(246, 189, 96, 0.86);
+      --card-warm: rgba(231, 111, 81, 0.85);
+      --card-1: #33365c;
+      --card-2: #424874;
+      --card-3: #4c5b78;
     }
+
+    html[data-accent="ocean"] { --terracotta: #1f7a9c; --orange: #4fb0c6; --yellow: #8fd3e0; --card-glow: rgba(143, 211, 224, 0.8); --card-warm: rgba(31, 122, 156, 0.85); --card-1: #12303f; --card-2: #17495e; --card-3: #1d5d73; }
+    html[data-accent="forest"] { --terracotta: #3f7d58; --orange: #84a98c; --yellow: #cad2a0; --card-glow: rgba(202, 210, 160, 0.8); --card-warm: rgba(63, 125, 88, 0.85); --card-1: #1d2f26; --card-2: #2b4a39; --card-3: #35604a; }
+    html[data-accent="grape"] { --terracotta: #8e54c9; --orange: #b78be0; --yellow: #e0c3f5; --card-glow: rgba(224, 195, 245, 0.8); --card-warm: rgba(142, 84, 201, 0.85); --card-1: #2a1d44; --card-2: #3d2a63; --card-3: #4b3578; }
+    html[data-accent="rose"] { --terracotta: #d6456b; --orange: #ee8aa4; --yellow: #f7c4d2; --card-glow: rgba(247, 196, 210, 0.8); --card-warm: rgba(214, 69, 107, 0.85); --card-1: #3f1a2a; --card-2: #5b2440; --card-3: #703050; }
+
+    html[data-dark="true"] {
+      color-scheme: dark;
+      --ink: #eceaf4;
+      --muted: #a9a6b8;
+      --paper: #1c1d2b;
+      --cream: #2a2c40;
+      --indigo: #c9cdf5;
+      --line: rgba(255, 255, 255, 0.14);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+    }
+    html[data-dark="true"] body {
+      background:
+        radial-gradient(circle at 9% 8%, rgba(246, 189, 96, 0.14), transparent 24rem),
+        radial-gradient(circle at 92% 18%, rgba(132, 169, 140, 0.12), transparent 25rem),
+        linear-gradient(145deg, #14151f 0%, #1a1b28 50%, #161c1a 100%);
+    }
+    html[data-dark="true"] .panel { background: rgba(32, 33, 48, 0.82); border-color: rgba(255, 255, 255, 0.08); }
+    html[data-dark="true"] input[type="text"], html[data-dark="true"] input[type="tel"],
+    html[data-dark="true"] input[type="email"], html[data-dark="true"] input[type="url"],
+    html[data-dark="true"] textarea { background: rgba(255, 255, 255, 0.07); }
+    html[data-dark="true"] .ring span { background: #202130; }
+    html[data-dark="true"] .qr-modal.fs { background: #fff; color: #202234; }
 
     * { box-sizing: border-box; }
 
@@ -443,9 +476,9 @@
       overflow: hidden;
       color: white;
       background:
-        radial-gradient(circle at 92% 5%, rgba(246, 189, 96, 0.86), transparent 11rem),
-        radial-gradient(circle at 10% 100%, rgba(231, 111, 81, 0.85), transparent 15rem),
-        linear-gradient(140deg, #33365c, #424874 58%, #4c5b78);
+        radial-gradient(circle at 92% 5%, var(--card-glow), transparent 11rem),
+        radial-gradient(circle at 10% 100%, var(--card-warm), transparent 15rem),
+        linear-gradient(140deg, var(--card-1), var(--card-2) 58%, var(--card-3));
       border-radius: var(--radius-lg);
       box-shadow: 0 28px 70px rgba(45, 48, 83, 0.28);
       isolation: isolate;
@@ -700,7 +733,7 @@
       opacity: 0.55;
       transition: opacity 200ms ease, background 200ms ease, transform 200ms ease;
     }
-    .badge.earned { color: var(--indigo); background: var(--yellow); border-color: transparent; opacity: 1; }
+    .badge.earned { color: #202234; background: var(--yellow); border-color: transparent; opacity: 1; }
     .badge.pop { animation: badgePop 600ms ease; }
     @keyframes badgePop { 40% { transform: scale(1.18); } }
     .scan-meter { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); }
@@ -719,6 +752,116 @@
       animation: confettiFall 1400ms ease-in forwards;
     }
     @keyframes confettiFall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0.2; } }
+
+
+    .style-panel { display: grid; gap: 12px; padding: 20px; }
+    .style-panel h3, .met-panel h3 { margin: 0; font-size: 1.02rem; letter-spacing: -0.02em; }
+    .style-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 3px solid transparent;
+      border-radius: 50%;
+      cursor: pointer;
+      outline: 1px solid var(--line);
+    }
+    .swatch[aria-pressed="true"] { border-color: var(--paper); outline: 2px solid var(--ink); }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+    .toggle input { width: 16px; height: 16px; accent-color: var(--terracotta); }
+    .met-panel { display: grid; gap: 12px; padding: 20px; }
+    .met-form { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
+    .met-form input { min-height: 42px; }
+    .met-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .met-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--cream); border-radius: 12px; }
+    .met-item div { min-width: 0; flex: 1; }
+    .met-item strong { display: block; overflow: hidden; font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+    .met-item span { display: block; overflow: hidden; color: var(--muted); font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
+    .met-item button { padding: 4px 8px; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer; font-size: 1.1rem; line-height: 1; }
+    .met-item button:hover { color: var(--terracotta); }
+    .met-empty { margin: 0; color: var(--muted); font-size: 0.8rem; }
+    .met-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+    .logo-toggle input { accent-color: var(--terracotta); }
+    @media (max-width: 520px) { .met-form { grid-template-columns: 1fr; } }
+
+
+    /* ---- motion & game polish ---- */
+    .contact-card { transition: transform 180ms ease; will-change: transform; }
+    .preview-stack > * { animation: rise 560ms cubic-bezier(.2,.8,.2,1) backwards; }
+    .preview-stack > :nth-child(2) { animation-delay: 70ms; }
+    .preview-stack > :nth-child(3) { animation-delay: 140ms; }
+    .preview-stack > :nth-child(4) { animation-delay: 210ms; }
+    .preview-stack > :nth-child(5) { animation-delay: 280ms; }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+    .action-button:active, .edit-button:active, .qr-button:active, .ghost-button:active,
+    .swatch:active, .vibe:active, .install-button:active { transform: scale(0.94); }
+    .contact-card.flash { animation: cardFlash 900ms ease-out; }
+    @keyframes cardFlash {
+      0% { box-shadow: 0 0 0 0 var(--orange), 0 28px 70px rgba(45, 48, 83, 0.28); }
+      100% { box-shadow: 0 0 0 22px transparent, 0 28px 70px rgba(45, 48, 83, 0.28); }
+    }
+    .availability.bump { animation: chipBump 520ms ease; }
+    @keyframes chipBump { 40% { transform: scale(1.14) rotate(-2deg); } }
+
+    .editor-footer {
+      position: sticky;
+      bottom: -22px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 18px -22px -22px;
+      padding: 14px 22px;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+    }
+    .edit-status { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 0.78rem; }
+    .edit-status i { flex: 0 0 auto; width: 8px; height: 8px; background: var(--sage); border-radius: 50%; transition: background 200ms ease; }
+    .edit-status.dirty i { background: var(--yellow); }
+    .save-edits.done { background: var(--sage); }
+    .save-edits svg { width: 17px; height: 17px; }
+    .save-edits.done svg { animation: tick 400ms ease; }
+    @keyframes tick { from { transform: scale(0) rotate(-40deg); } }
+
+    .level-row { display: flex; align-items: center; gap: 12px; }
+    .level-badge {
+      display: grid;
+      flex: 0 0 auto;
+      min-width: 46px;
+      height: 46px;
+      place-items: center;
+      padding: 0 8px;
+      color: #202234;
+      background: var(--yellow);
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 850;
+    }
+    .level-main { flex: 1; min-width: 0; }
+    .level-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
+    .level-top span { color: var(--muted); font-size: 0.74rem; }
+    .xp-bar { height: 8px; margin-top: 6px; overflow: hidden; background: rgba(66, 72, 116, 0.14); border-radius: 99px; }
+    .xp-bar i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, var(--orange), var(--terracotta)); border-radius: inherit; transition: width 600ms cubic-bezier(.2,.8,.2,1); }
+    .streak { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; color: var(--terracotta); background: var(--cream); border-radius: 99px; font-size: 0.72rem; font-weight: 750; }
+    .streak svg { width: 14px; height: 14px; }
+    .vibes { gap: 8px; }
+    .vibe-label { width: 100%; margin: 0; color: var(--muted); font-size: 0.74rem; font-weight: 650; }
+    .vibe {
+      padding: 6px 12px;
+      color: var(--ink);
+      background: var(--cream);
+      border: 1px solid transparent;
+      border-radius: 99px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 650;
+      transition: transform 140ms ease, background 160ms ease, border-color 160ms ease;
+    }
+    .vibe:hover { transform: translateY(-2px); }
+    .vibe.on { background: var(--yellow); color: #202234; border-color: var(--terracotta); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: 0.01ms !important; }
@@ -837,7 +980,25 @@
             <label for="github">GitHub</label>
             <input id="github" name="github" type="url">
           </div>
+          <div class="field wide">
+            <label for="resume">Resume link</label>
+            <input id="resume" name="resume" type="url" placeholder="Link to your resume (PDF or page)">
+          </div>
+          <div class="field wide">
+            <label for="portfolio">Portfolio link</label>
+            <input id="portfolio" name="portfolio" type="url" placeholder="Projects or case studies">
+          </div>
+          <div class="field wide">
+            <label for="calendar">Booking link</label>
+            <input id="calendar" name="calendar" type="url" placeholder="Calendly, Cal.com or similar">
+          </div>
         </form>
+        <div class="editor-footer">
+          <div class="edit-status" id="editStatus" role="status"><i></i><span id="editStatusText">All changes autosaved</span></div>
+          <button class="action-button save-edits" id="saveEdits" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><span id="saveEditsText">Save changes</span>
+          </button>
+        </div>
       </section>
 
       <aside class="preview-stack" aria-label="Live contact preview">
@@ -871,10 +1032,27 @@
             <a class="contact-link" id="whatsappLink" href="#" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.5 9.5 0 0 1-4-.9L3 21l1.8-4.5A8.7 8.7 0 1 1 21 11.5Z"/><path d="M8.5 8.5c.5 3 2 4.5 5 5"/></svg><span>WhatsApp</span>
             </a>
+            <a class="contact-link" id="resumeLink" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>Resume</span>
+            </a>
+            <a class="contact-link" id="portfolioLink" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Portfolio</span>
+            </a>
+            <a class="contact-link" id="calendarLink" href="#" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Book a call</span>
+            </a>
           </div>
         </section>
 
         <section class="panel game-panel" aria-labelledby="gameTitle">
+          <div class="level-row">
+            <div class="level-badge" id="levelBadge">Lv 1</div>
+            <div class="level-main">
+              <div class="level-top"><strong id="levelName">Newbie</strong><span id="levelXp">0 XP</span></div>
+              <div class="xp-bar" role="progressbar" aria-label="XP to next level"><i id="xpFill"></i></div>
+            </div>
+            <span class="streak" id="streak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-2 5-2 8a2 2 0 0 0 4 0c2 1 4 3.5 4 6a6 6 0 0 1-12 0c0-4 3-6 4-9 .5-1.500 1.500-3.500 2-5Z"/></svg><span id="streakText">1-day streak</span></span>
+          </div>
           <div class="strength">
             <div class="ring" id="ring"><span id="ringPct">0%</span></div>
             <div>
@@ -890,6 +1068,40 @@
           <div class="badges" id="badges" aria-label="Badges"></div>
         </section>
 
+        <section class="panel style-panel" aria-labelledby="styleTitle">
+          <h3 id="styleTitle">Personalize</h3>
+          <div class="style-row" id="swatches">
+            <button class="swatch" type="button" data-accent="sunset" aria-label="Sunset theme" style="background:#e76f51"></button>
+            <button class="swatch" type="button" data-accent="ocean" aria-label="Ocean theme" style="background:#1f7a9c"></button>
+            <button class="swatch" type="button" data-accent="forest" aria-label="Forest theme" style="background:#3f7d58"></button>
+            <button class="swatch" type="button" data-accent="grape" aria-label="Grape theme" style="background:#8e54c9"></button>
+            <button class="swatch" type="button" data-accent="rose" aria-label="Rose theme" style="background:#d6456b"></button>
+            <label class="toggle"><input type="checkbox" id="darkToggle"> Dark mode</label>
+          </div>
+          <div class="style-row vibes" id="vibes">
+            <p class="vibe-label">Vibe (sets your status on the card)</p>
+            <button class="vibe" type="button" data-vibe="Open to work">Open to work</button>
+            <button class="vibe" type="button" data-vibe="Hiring">Hiring</button>
+            <button class="vibe" type="button" data-vibe="Freelancing">Freelancing</button>
+            <button class="vibe" type="button" data-vibe="Down to collab">Down to collab</button>
+            <button class="vibe" type="button" data-vibe="Here to learn">Here to learn</button>
+          </div>
+        </section>
+
+        <section class="panel met-panel" aria-labelledby="metTitle">
+          <div class="met-head">
+            <h3 id="metTitle">People I met</h3>
+            <button class="ghost-button" id="exportMet" type="button">Export CSV</button>
+          </div>
+          <form class="met-form" id="metForm" autocomplete="off">
+            <input id="metName" type="text" placeholder="Name" maxlength="80" required>
+            <input id="metNote" type="text" placeholder="Note (role, follow-up)" maxlength="160">
+            <button class="action-button" type="submit">Add</button>
+          </form>
+          <ul class="met-list" id="metList"></ul>
+          <p class="met-empty" id="metEmpty">Log people you meet. The event and date are added for you. Data stays in this browser.</p>
+        </section>
+
       </aside>
     </div>
   </main>
@@ -902,9 +1114,11 @@
     </div>
     <div class="qr-box"><div id="qrCode" aria-label="QR code containing contact details"></div></div>
     <p class="scan-meter" id="scanMeter"></p>
+    <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
     <div class="actions">
       <button class="action-button" id="shareCard" type="button">Share</button>
       <button class="action-button secondary" id="fullscreenQr" type="button">Show to scan</button>
+      <button class="action-button secondary" id="writeNfc" type="button" hidden>Write NFC tag</button>
       <button class="action-button" id="downloadQr" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download
       </button>
@@ -932,6 +1146,9 @@
         email: "akashbhalshankar07@gmail.com",
         website: "https://akashbhalshankar.com",
         address: "",
+        resume: "",
+        portfolio: "",
+        calendar: "",
         bio: "AI Engineer (~2 yrs, ex-UBS) | LangGraph, RAG & FastAPI | Immediate Joiner — Open to AI/GenAI Roles & Referrals (akashbhalshankar.com)",
         linkedin: "https://www.linkedin.com/in/akash-bhalshanakar",
         github: "https://github.com/AkashBhalshankar/AkashBhalshankar"
@@ -1050,6 +1267,9 @@
           data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
           data.linkedin && `URL:${escapeVcard(normalizeUrl(data.linkedin))}`,
           data.github && `URL:${escapeVcard(normalizeUrl(data.github))}`,
+          data.resume && `URL;TYPE=Resume:${escapeVcard(normalizeUrl(data.resume))}`,
+          data.portfolio && `URL;TYPE=Portfolio:${escapeVcard(normalizeUrl(data.portfolio))}`,
+          data.calendar && `URL;TYPE=Booking:${escapeVcard(normalizeUrl(data.calendar))}`,
           data.address && `ADR;TYPE=HOME:;;${escapeVcard(data.address)};;;;`,
           data.event && `X-EVENT:${escapeVcard(data.event)}`,
           data.eventPlace && `X-EVENT-PLACE:${escapeVcard(data.eventPlace)}`,
@@ -1079,8 +1299,8 @@
       if (typeof qrcode !== "undefined") qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 
       // Returns a canvas (size x size px) holding the QR. Throws if text exceeds QR capacity.
-      function makeQrCanvas(text, size) {
-        const qr = qrcode(0, "L");
+      function makeQrCanvas(text, size, withLogo = false) {
+        const qr = qrcode(0, withLogo ? "M" : "L");
         qr.addData(text);
         qr.make();
         const count = qr.getModuleCount();
@@ -1100,6 +1320,23 @@
             }
           }
         }
+        if (withLogo) {
+          const box = Math.round(size * 0.2);
+          const x = Math.round((size - box) / 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(x - 4, x - 4, box + 8, box + 8, box * 0.22);
+          ctx.fill();
+          ctx.fillStyle = "#202234";
+          ctx.beginPath();
+          ctx.roundRect(x, x, box, box, box * 0.2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = `800 ${Math.round(box * 0.46)}px Inter, system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(initials(getField("fullName").value) || "QC", size / 2, size / 2 + box * 0.03);
+        }
         return canvas;
       }
 
@@ -1110,7 +1347,7 @@
           return;
         }
         try {
-          qrContainer.appendChild(makeQrCanvas(vcard, 392));
+          qrContainer.appendChild(makeQrCanvas(vcard, 392, prefs.logo));
         } catch (error) {
           console.error("QR generation failed:", error);
           qrContainer.textContent = "QR payload too long. Shorten the bio, links or event details.";
@@ -1120,7 +1357,7 @@
 
       // ---- Gamification ----
       const STATS_KEY = "akash-vcard-stats-v1";
-      const stats = { opens: 0, downloads: 0, saves: 0, shares: 0, installed: false, badges: [], confettiDone: false,
+      const stats = { xp: 0, streak: 0, lastVisit: "", met: 0, opens: 0, downloads: 0, saves: 0, shares: 0, installed: false, badges: [], confettiDone: false,
         ...(safeParse(localStorage.getItem(STATS_KEY)) || {}) };
       const strengthFields = [
         ["photo", "a profile photo"], ["fullName", "your name"], ["jobTitle", "your role"], ["organization", "your status"],
@@ -1133,16 +1370,17 @@
         { id: "scan", label: "First scan-ready", test: (s) => s.opens >= 1 },
         { id: "save", label: "Contact saver", test: (s) => s.saves >= 1 },
         { id: "connector", label: "Connector (5 shares)", test: (s) => s.downloads + s.saves + s.shares >= 5 },
-        { id: "app", label: "Installed", test: (s) => s.installed }
+        { id: "app", label: "Installed", test: (s) => s.installed },
+        { id: "networker", label: "Networker (3 met)", test: (s) => (s.met || 0) >= 3 }
       ];
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       function buzz(ms = 15) { if (navigator.vibrate) navigator.vibrate(ms); }
 
-      function confetti() {
+      function confetti(count = 36) {
         if (reduceMotion) return;
         const colors = ["#e76f51", "#f4a261", "#f6bd60", "#84a98c", "#424874"];
-        for (let i = 0; i < 36; i++) {
+        for (let i = 0; i < count; i++) {
           const piece = document.createElement("i");
           piece.className = "confetti";
           piece.style.left = `${Math.random() * 100}vw`;
@@ -1155,9 +1393,61 @@
         }
       }
 
+      const xpFor = { opens: 2, downloads: 8, saves: 10, shares: 15 };
+      const levels = [[0, "Newbie"], [25, "Rookie"], [70, "Connector"], [140, "Networker"], [250, "Pro"], [400, "Legend"]];
+
+      function levelInfo(xp) {
+        let i = 0;
+        levels.forEach((level, k) => { if (xp >= level[0]) i = k; });
+        const next = levels[i + 1];
+        return { i, name: levels[i][1], pct: next ? Math.round(((xp - levels[i][0]) / (next[0] - levels[i][0])) * 100) : 100,
+          toNext: next ? next[0] - xp : 0 };
+      }
+
+      function renderLevel() {
+        const info = levelInfo(stats.xp);
+        document.getElementById("levelBadge").textContent = `Lv ${info.i + 1}`;
+        document.getElementById("levelName").textContent = info.name;
+        document.getElementById("levelXp").textContent = info.toNext ? `${stats.xp} XP \u00b7 ${info.toNext} to next` : `${stats.xp} XP \u00b7 max level`;
+        document.getElementById("xpFill").style.width = `${info.pct}%`;
+        document.getElementById("streakText").textContent = `${stats.streak || 1}-day streak`;
+      }
+
+      function award(points) {
+        const before = levelInfo(stats.xp).i;
+        stats.xp += points;
+        renderLevel();
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        const after = levelInfo(stats.xp);
+        if (after.i > before) { showToast(`Level up! You are now ${after.name}`); confetti(); buzz([20, 40, 20]); }
+      }
+
+      function touchStreak() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (stats.lastVisit === today) return;
+        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+        stats.streak = stats.lastVisit === yesterday ? (stats.streak || 0) + 1 : 1;
+        stats.lastVisit = today;
+        award(stats.streak > 1 ? 5 : 2);
+      }
+
+      function countTo(el, to) {
+        const from = Number(el.dataset.v || 0);
+        el.dataset.v = to;
+        if (reduceMotion || from === to) { el.textContent = to; return; }
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / 500);
+          el.textContent = Math.round(from + (to - from) * k);
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+
       function bump(key) {
         stats[key] += 1;
         renderGame({ announce: true });
+        if (xpFor[key]) award(xpFor[key]);
       }
 
       function renderGame({ announce = false } = {}) {
@@ -1169,9 +1459,10 @@
         document.getElementById("strengthHint").textContent = missing.length
           ? `Add ${missing[0][1]} to reach ${Math.min(100, pct + Math.round(100 / strengthFields.length))}%.`
           : "Maxed out. Your card is ready for any event.";
-        document.getElementById("statOpens").textContent = stats.opens;
-        document.getElementById("statSaves").textContent = stats.saves;
-        document.getElementById("statShares").textContent = stats.shares + stats.downloads;
+        countTo(document.getElementById("statOpens"), stats.opens);
+        countTo(document.getElementById("statSaves"), stats.saves);
+        countTo(document.getElementById("statShares"), stats.shares + stats.downloads);
+        document.querySelectorAll(".vibe").forEach((el) => el.classList.toggle("on", el.dataset.vibe === data.organization));
 
         const fresh = [];
         badgeDefs.forEach((badge) => {
@@ -1186,7 +1477,7 @@
           el.textContent = (earned ? "\u2713 " : "") + badge.label;
           wrap.appendChild(el);
         });
-        if (announce && fresh.length) { showToast(`Badge unlocked: ${fresh[0].label}`); buzz(30); }
+        if (announce && fresh.length) { showToast(`Badge unlocked: ${fresh[0].label}`); buzz(30); localStorage.setItem(STATS_KEY, JSON.stringify(stats)); award(20 * fresh.length); }
         if (pct === 100 && announce && !stats.confettiDone) { stats.confettiDone = true; confetti(); }
         if (pct < 100) stats.confettiDone = false;
         localStorage.setItem(STATS_KEY, JSON.stringify(stats));
@@ -1197,7 +1488,7 @@
         const meter = document.getElementById("scanMeter");
         const level = bytes < 350 ? "Excellent" : bytes < 700 ? "Good" : bytes < 1100 ? "Dense" : "Very dense";
         meter.classList.toggle("warn", bytes >= 700);
-        meter.innerHTML = `Scan reliability: <b>${level}</b> (${bytes} bytes)` +
+        meter.innerHTML = `Scan reliability: <b>${level}</b> (${bytes} bytes${prefs.logo ? ", logo on" : ""})` +
           (bytes >= 700 ? " \u00b7 shorten the bio for easier scans, or use Save contact." : "");
       }
 
@@ -1233,6 +1524,127 @@
         }
       });
 
+
+      // ---- Preferences: theme, dark mode, QR logo ----
+      const PREFS_KEY = "akash-vcard-prefs-v1";
+      const accents = ["sunset", "ocean", "forest", "grape", "rose"];
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false,
+        ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
+      if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
+
+      function applyPrefs() {
+        const root = document.documentElement;
+        root.dataset.accent = prefs.accent;
+        root.dataset.dark = String(Boolean(prefs.dark));
+        document.querySelectorAll(".swatch").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.accent === prefs.accent)));
+        document.getElementById("darkToggle").checked = Boolean(prefs.dark);
+        document.getElementById("logoToggle").checked = Boolean(prefs.logo);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = prefs.dark ? "#14151f" : getComputedStyle(root).getPropertyValue("--orange").trim() || "#f4a261";
+      }
+
+      function savePrefs() {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        applyPrefs();
+      }
+
+      document.querySelectorAll(".swatch").forEach((el) => el.addEventListener("click", () => {
+        prefs.accent = el.dataset.accent;
+        savePrefs();
+        buzz(10);
+      }));
+      document.getElementById("darkToggle").addEventListener("change", (event) => { prefs.dark = event.target.checked; savePrefs(); });
+      document.getElementById("logoToggle").addEventListener("change", (event) => {
+        prefs.logo = event.target.checked;
+        savePrefs();
+        updatePreview({ save: false });
+      });
+
+      // ---- People I met ----
+      const MET_KEY = "akash-vcard-met-v1";
+      let met = safeParse(localStorage.getItem(MET_KEY));
+      if (!Array.isArray(met)) met = [];
+
+      function renderMet() {
+        const list = document.getElementById("metList");
+        list.innerHTML = "";
+        met.forEach((entry, index) => {
+          const item = document.createElement("li");
+          item.className = "met-item";
+          const text = document.createElement("div");
+          const name = document.createElement("strong");
+          name.textContent = entry.name;
+          const sub = document.createElement("span");
+          sub.textContent = [entry.note, entry.event, entry.date].filter(Boolean).join(" \u00b7 ");
+          text.append(name, sub);
+          const del = document.createElement("button");
+          del.type = "button";
+          del.setAttribute("aria-label", `Remove ${entry.name}`);
+          del.textContent = "\u00d7";
+          del.addEventListener("click", () => {
+            met.splice(index, 1);
+            localStorage.setItem(MET_KEY, JSON.stringify(met));
+            renderMet();
+          });
+          item.append(text, del);
+          list.appendChild(item);
+        });
+        document.getElementById("metEmpty").style.display = met.length ? "none" : "block";
+        stats.met = met.length;
+      }
+
+      document.getElementById("metForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const nameInput = document.getElementById("metName");
+        const noteInput = document.getElementById("metNote");
+        const name = nameInput.value.trim();
+        if (!name) return;
+        met.unshift({
+          name,
+          note: noteInput.value.trim(),
+          event: getField("event").value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        met = met.slice(0, 500);
+        localStorage.setItem(MET_KEY, JSON.stringify(met));
+        nameInput.value = "";
+        noteInput.value = "";
+        renderMet();
+        renderGame({ announce: true });
+        award(10);
+        showToast(`Added ${name} to people you met.`);
+        buzz();
+      });
+
+      document.getElementById("exportMet").addEventListener("click", () => {
+        if (!met.length) { showToast("Nothing to export yet."); return; }
+        const cell = (value) => {
+          let text = String(value || "");
+          if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+          return `"${text.replace(/"/g, '""')}"`;
+        };
+        const rows = [["Name", "Note", "Event", "Date"], ...met.map((m) => [m.name, m.note, m.event, m.date])];
+        const csv = "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
+        downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "people-i-met.csv");
+        showToast("CSV downloaded.");
+      });
+
+      // ---- NFC tag (Android Chrome, HTTPS) ----
+      const nfcButton = document.getElementById("writeNfc");
+      if ("NDEFReader" in window) nfcButton.hidden = false;
+      nfcButton.addEventListener("click", async () => {
+        try {
+          const reader = new NDEFReader();
+          showToast("Hold your phone against the NFC tag.");
+          await reader.write({ records: [{ recordType: "url", data: location.href.split("#")[0] }] });
+          showToast("Card link written to NFC tag.");
+          bump("shares");
+          buzz(40);
+        } catch (error) {
+          showToast(error && error.name === "NotAllowedError" ? "NFC permission denied." : "Could not write the NFC tag.");
+        }
+      });
+
       function updatePreview({ save = true } = {}) {
         const data = getDetails();
         document.getElementById("previewName").textContent = data.fullName || "Your name";
@@ -1248,6 +1660,9 @@
         setLink("emailLink", data.email ? `mailto:${data.email}` : "#", Boolean(data.email));
         setLink("phoneLink", data.phone ? `tel:${phoneDigits(data.phone)}` : "#", Boolean(data.phone));
         setLink("websiteLink", normalizeUrl(data.website), Boolean(data.website));
+        setLink("resumeLink", normalizeUrl(data.resume), Boolean(data.resume));
+        setLink("portfolioLink", normalizeUrl(data.portfolio), Boolean(data.portfolio));
+        setLink("calendarLink", normalizeUrl(data.calendar), Boolean(data.calendar));
         setLink("whatsappLink", data.whatsapp ? `https://wa.me/${phoneDigits(data.whatsapp).replace(/\D/g, "")}` : "#", Boolean(data.whatsapp));
         renderPhoto();
 
@@ -1291,6 +1706,85 @@
       }
 
       form.addEventListener("input", () => updatePreview());
+
+      // ---- Edit confirmation ----
+      const dirty = new Set();
+      const card = document.querySelector(".contact-card");
+      const saveBtn = document.getElementById("saveEdits");
+
+      function updateEditStatus() {
+        const box = document.getElementById("editStatus");
+        box.classList.toggle("dirty", dirty.size > 0);
+        document.getElementById("editStatusText").textContent = dirty.size
+          ? `${dirty.size} field${dirty.size > 1 ? "s" : ""} edited \u00b7 autosaved, tap Save to confirm`
+          : "All changes autosaved";
+      }
+
+      function flashCard() {
+        card.classList.remove("flash");
+        void card.offsetWidth;
+        card.classList.add("flash");
+      }
+
+      form.addEventListener("input", (event) => {
+        if (event.target.name) dirty.add(event.target.name);
+        saveBtn.classList.remove("done");
+        document.getElementById("saveEditsText").textContent = "Save changes";
+        updateEditStatus();
+      });
+
+      function commitEdits({ close = true } = {}) {
+        const count = dirty.size;
+        if (count) {
+          const labels = [...dirty].map((key) => {
+            const label = document.querySelector(`label[for="${key}"]`);
+            return label ? label.textContent.trim() : key;
+          });
+          showToast(`Saved \u2713 ${count} update${count > 1 ? "s" : ""}: ${labels.slice(0, 3).join(", ")}${count > 3 ? "\u2026" : ""}`);
+          flashCard();
+          confetti(14);
+          buzz([15, 30, 15]);
+          award(5);
+          dirty.clear();
+          updateEditStatus();
+        } else if (close) {
+          showToast("No changes. Your card is up to date.");
+        }
+        if (close) {
+          saveBtn.classList.add("done");
+          document.getElementById("saveEditsText").textContent = "Saved";
+          setTimeout(() => setEditorOpen(false), count ? 700 : 200);
+        }
+      }
+
+      saveBtn.addEventListener("click", () => commitEdits({ close: true }));
+      function requestCloseEditor() {
+        if (dirty.size) commitEdits({ close: false });
+        setEditorOpen(false);
+      }
+
+      document.querySelectorAll(".vibe").forEach((el) => el.addEventListener("click", () => {
+        getField("organization").value = el.dataset.vibe;
+        dirty.add("organization");
+        updateEditStatus();
+        updatePreview();
+        const chip = document.getElementById("previewOrg");
+        chip.classList.remove("bump");
+        void chip.offsetWidth;
+        chip.classList.add("bump");
+        showToast(`Vibe set: ${el.dataset.vibe}`);
+        buzz();
+      }));
+
+      if (!reduceMotion && window.matchMedia("(hover: hover)").matches) {
+        card.addEventListener("pointermove", (event) => {
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width - 0.5;
+          const y = (event.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+        });
+        card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+      }
       form.addEventListener("submit", (event) => event.preventDefault());
 
       document.getElementById("photoInput").addEventListener("change", (event) => {
@@ -1348,10 +1842,10 @@
       }
 
       openEditor.addEventListener("click", () => setEditorOpen(true));
-      closeEditor.addEventListener("click", () => setEditorOpen(false));
-      editorBackdrop.addEventListener("click", () => setEditorOpen(false));
+      closeEditor.addEventListener("click", requestCloseEditor);
+      editorBackdrop.addEventListener("click", requestCloseEditor);
       document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && editor.classList.contains("open")) setEditorOpen(false);
+        if (event.key === "Escape" && editor.classList.contains("open")) requestCloseEditor();
       });
 
       const qrModal = document.getElementById("qrModal");
@@ -1397,7 +1891,7 @@
         if (typeof qrcode === "undefined") { showToast("QR code is still loading. Please try again."); return; }
         let sourceCanvas;
         try {
-          sourceCanvas = makeQrCanvas(buildVcard(getDetails()), 896);
+          sourceCanvas = makeQrCanvas(buildVcard(getDetails()), 896, prefs.logo);
         } catch (error) {
           console.error("QR download generation failed:", error);
           showToast("QR payload too long. Shorten the bio, links or event details.");
@@ -1422,7 +1916,11 @@
         buzz();
       });
 
+      applyPrefs();
+      renderMet();
       hydrate();
+      touchStreak();
+      renderLevel();
     })();
   </script>
 </body>
