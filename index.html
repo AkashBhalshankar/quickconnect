@@ -555,7 +555,7 @@
     .sheet-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .sheet-row.two { grid-template-columns: 1fr 1fr; }
     .sheet .action-button { min-height: 44px; }
-    .mic[hidden] { display: none; }
+    .mic[hidden], .logo-toggle[hidden] { display: none; }
     .mic.listening { color: var(--on-accent); background: var(--accent); }
     .mic.listening::before { content: ""; width: 8px; height: 8px; margin-right: 8px; background: currentColor; border-radius: 50%; animation: micPulse 1s ease-in-out infinite; }
     @keyframes micPulse { 50% { opacity: 0.25; } }
@@ -916,24 +916,14 @@
     <label class="logo-toggle">QR style
       <select id="qrStyle" aria-label="QR style">
         <option value="classic">Classic</option>
-        <option value="dots">Dots</option>
-        <option value="pixel">Pixel { }</option>
-        <option value="terminal">Terminal &gt;_</option>
-        <option value="neon">Neon &lt;/&gt;</option>
-        <option value="aurora">Aurora</option>
-        <option value="sticker">Sticker</option>
-        <option value="holo">Holo (moves on screen)</option>
-        <option value="liquid">Liquid</option>
-        <option value="sunset">Sunset fade</option>
-        <option value="y2k">Y2K bubble</option>
-        <option value="mint">Mint</option>
-        <option value="gameboy">Game Boy</option>
-        <option value="glitch">Glitch</option>
+        <option value="brand">Theme color</option>
+        <option value="rounded">Rounded</option>
       </select>
     </label>
     <label class="logo-toggle"><input type="checkbox" id="swapToggle"> Swap mode (they save you, then send their details back)</label>
     <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (contact basics + where we met; scans faster)</label>
     <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
+    <label class="logo-toggle"><input type="checkbox" id="photoLogoToggle"> Use my photo in the center</label>
     <label class="logo-toggle">Center emoji <input id="emojiInput" type="text" maxlength="8" placeholder="Initials" aria-label="Center emoji" style="width: 88px; text-align: center"></label>
     <label class="logo-toggle"><input type="checkbox" id="frameToggle"> Frame and caption on the downloaded image</label>
     <div class="actions">
@@ -1206,24 +1196,29 @@
       // Dev-flavoured QR skins. Always dark modules on a light background, finder squares stay solid.
       const qrStyles = {
         classic: { fg: ["#202234"], bg: "#ffffff", shape: "square", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
-        dots: { fg: ["#202234"], bg: "#ffffff", shape: "dot", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
-        pixel: { fg: ["#202234"], bg: "#ffffff", shape: "pixel", badge: "{ }", badgeBg: ["#202234"], badgeFg: "#ffffff", mono: true },
-        terminal: { fg: ["#0b4a1f"], bg: "#eefdf0", shape: "square", badge: ">_", badgeBg: ["#0b4a1f"], badgeFg: "#7cff9b", mono: true },
-        neon: { fg: ["#3b1d9a", "#0a5f80"], bg: "#ffffff", shape: "round", badge: "</>", badgeBg: ["#3b1d9a", "#0a5f80"], badgeFg: "#ffffff", mono: true },
-        liquid: { fg: ["#2a1a7a", "#8a1fa8"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#2a1a7a", "#8a1fa8"], badgeFg: "#ffffff", mono: false },
-        sunset: { fg: ["#b3261e", "#9c1b6b", "#4b1f9e"], bg: "#fff6ee", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#b3261e", "#4b1f9e"], badgeFg: "#fff6ee", mono: false },
-        y2k: { fg: ["#7a0bc0", "#c40063"], bg: "#fdeeff", shape: "dot", eyes: "round", badge: "xo", badgeBg: ["#7a0bc0", "#c40063"], badgeFg: "#ffffff", mono: false },
-        mint: { fg: ["#0b5a3c", "#0a6f78"], bg: "#eafaf1", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#0b5a3c", "#0a6f78"], badgeFg: "#eafaf1", mono: false },
-        gameboy: { fg: ["#0f380f"], bg: "#c9de86", shape: "pixel", badge: "P1", badgeBg: ["#0f380f"], badgeFg: "#c9de86", mono: true },
-        aurora: { fg: ["#c2185b", "#6a1b9a", "#1565c0", "#00796b"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#6a1b9a", "#1565c0"], badgeFg: "#ffffff", mono: false },
-        sticker: { fg: ["#14121f"], bg: "#ffe45c", shape: "round", eyes: "round", ghost: "#8b6cff", ghostOffset: [0.4, 0.4], badge: null, badgeBg: ["#14121f"], badgeFg: "#ffe45c", mono: false },
-        holo: { fg: ["#b0003a", "#7b1fa2", "#0d47a1", "#006064", "#1b5e20"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#7b1fa2", "#0d47a1"], badgeFg: "#ffffff", mono: false },
-        glitch: { fg: ["#141414"], bg: "#ffffff", shape: "pixel", ghost: "rgba(0, 200, 230, 0.8)", badge: "404", badgeBg: ["#141414"], badgeFg: "#ffffff", mono: true }
+        brand: { brand: true, fg: ["#202234"], bg: "#ffffff", shape: "square", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
+        rounded: { fg: ["#202234"], bg: "#ffffff", shape: "round", eyes: "round", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false }
       };
+      // Dark enough shades of each theme color so brand-color QRs stay easy to scan on white.
+      const brandInk = { sunset: "#9c2f17", ocean: "#0b4f6c", forest: "#1f5236", grape: "#4f2a85", rose: "#8f1f47" };
+
+      let logoPhotoImg = null, logoPhotoSrc = "";
+      function logoPhoto() {
+        if (!photoData) return null;
+        if (photoData !== logoPhotoSrc) {
+          logoPhotoSrc = photoData;
+          logoPhotoImg = new Image();
+          logoPhotoImg.onload = () => updatePreview({ save: false });
+          logoPhotoImg.src = photoData;
+        }
+        return logoPhotoImg && logoPhotoImg.complete && logoPhotoImg.naturalWidth ? logoPhotoImg : null;
+      }
 
       // Returns a canvas (size x size px) holding the QR. Throws if text exceeds QR capacity.
       function makeQrCanvas(text, size, withLogo = false) {
-        const style = qrStyles[prefs.qrStyle] || qrStyles.classic;
+        const base = qrStyles[prefs.qrStyle] || qrStyles.classic;
+        const ink = brandInk[prefs.accent] || "#202234";
+        const style = base.brand ? { ...base, fg: [ink], badgeBg: [ink] } : base;
         const qr = qrcode(0, withLogo ? "M" : "L");
         qr.addData(text);
         qr.make();
@@ -1303,6 +1298,17 @@
           ctx.beginPath();
           ctx.roundRect(x, x, box, box, box * 0.2);
           ctx.fill();
+          const pimg = prefs.photoLogo ? logoPhoto() : null;
+          if (pimg) {
+            const side = Math.min(pimg.naturalWidth, pimg.naturalHeight);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(size / 2, size / 2, box / 2, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(pimg, (pimg.naturalWidth - side) / 2, (pimg.naturalHeight - side) / 2, side, side, x, x, box, box);
+            ctx.restore();
+            return canvas;
+          }
           const emoji = (prefs.emoji || "").trim();
           const label = emoji || style.badge || initials(getField("fullName").value) || "QC";
           ctx.fillStyle = style.badgeFg;
@@ -1500,7 +1506,7 @@
       // ---- Preferences: theme, dark mode, QR logo ----
       const PREFS_KEY = "akash-vcard-prefs-v1";
       const accents = ["sunset", "ocean", "forest", "grape", "rose"];
-      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, emoji: "", frame: true, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, emoji: "", frame: true, photoLogo: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
         ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
       if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
 
@@ -1514,6 +1520,7 @@
         document.getElementById("quickToggle").checked = Boolean(prefs.quick);
         document.getElementById("swapToggle").checked = Boolean(prefs.swap);
         document.getElementById("frameToggle").checked = prefs.frame !== false;
+        document.getElementById("photoLogoToggle").checked = Boolean(prefs.photoLogo);
         document.getElementById("emojiInput").value = prefs.emoji || "";
         document.getElementById("qrStyle").value = qrStyles[prefs.qrStyle] ? prefs.qrStyle : "classic";
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -1550,6 +1557,15 @@
         savePrefs();
         updatePreview({ save: false });
         renderEventMode();
+      });
+      document.getElementById("photoLogoToggle").addEventListener("change", (event) => {
+        prefs.photoLogo = event.target.checked;
+        if (prefs.photoLogo) {
+          prefs.logo = true;
+          if (!photoData) showToast("Add a profile photo in Edit first");
+        }
+        savePrefs();
+        updatePreview({ save: false });
       });
       document.getElementById("frameToggle").addEventListener("change", (event) => { prefs.frame = event.target.checked; savePrefs(); });
       document.getElementById("emojiInput").addEventListener("input", (event) => {
