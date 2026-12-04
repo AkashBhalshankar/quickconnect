@@ -2140,6 +2140,35 @@
         setTimeout(() => URL.revokeObjectURL(url), 500);
       }
 
+      // Browsers cannot write to the address book directly. iPhone opens a vCard link as an "Add Contact"
+      // screen, Android can hand the file to Contacts through the share sheet, desktop downloads it.
+      async function saveContact(vcard, filename) {
+        const ua = navigator.userAgent;
+        const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+        if (ios) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          return "opened";
+        }
+        if (/Android/.test(ua) && navigator.canShare) {
+          const file = new File([vcard], filename, { type: "text/vcard" });
+          if (navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file] }); return "shared"; }
+            catch (error) { if (error && error.name === "AbortError") return "cancelled"; }
+          }
+        }
+        downloadBlob(blob, filename);
+        return "downloaded";
+      }
+
       form.addEventListener("input", () => updatePreview());
 
       // ---- Edit confirmation ----
@@ -2310,10 +2339,11 @@
         showToast("Default details restored");
       });
 
-      document.getElementById("downloadVcard").addEventListener("click", () => {
-        const vcard = buildVcard(getDetails());
-        downloadBlob(new Blob([vcard], { type: "text/vcard;charset=utf-8" }), "akash-bhalshankar.vcf");
-        showToast("Contact file downloaded");
+      document.getElementById("downloadVcard").addEventListener("click", async () => {
+        const data = getDetails();
+        const result = await saveContact(buildVcard(data), "contact.vcf");
+        if (result === "cancelled") return;
+        showToast({ opened: "Tap Add Contact to finish", shared: "Choose Contacts to save", downloaded: "Contact file downloaded. Open it to add" }[result]);
         bump("saves");
         buzz();
       });
@@ -2444,8 +2474,8 @@
         document.getElementById("swapName").textContent = owner.fullName;
         document.getElementById("swapRole").textContent = [owner.jobTitle, owner.organization].filter(Boolean).join(" · ");
         document.getElementById("swapMeta").textContent = [owner.event, owner.eventPlace].filter(Boolean).join(" · ") || "QuickConnect";
-        document.getElementById("swapSave").addEventListener("click", () => {
-          downloadBlob(new Blob([buildQuickVcard(owner)], { type: "text/vcard;charset=utf-8" }), "contact.vcf");
+        document.getElementById("swapSave").addEventListener("click", async () => {
+          await saveContact(buildQuickVcard(owner), `${owner.fullName.replace(/[^\w]+/g, "-")}.vcf`);
         });
         document.getElementById("swapForm").addEventListener("submit", (event) => {
           event.preventDefault();
