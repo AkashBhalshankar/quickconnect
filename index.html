@@ -53,6 +53,7 @@
       --muted: #8a847a;
       --line: rgba(239, 233, 222, 0.1);
       --accent: #f08a6c;
+      --on-accent: #1c1a18;
       --shadow-sm: none;
       --shadow-md: none;
     }
@@ -190,17 +191,17 @@
       text-align: center;
       opacity: 0;
       visibility: hidden;
-      transform: translate(-50%, -48%);
-      transition: opacity 200ms var(--ease), visibility 200ms var(--ease), transform 300ms var(--ease);
+      transform: translate(calc(-50% + var(--ox, 0px)), calc(-50% + var(--oy, 0px))) scale(0.4);
+      transition: opacity 200ms var(--ease), visibility 200ms var(--ease), transform 360ms var(--ease);
     }
-    .qr-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+    .qr-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
     .qr-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; text-align: left; }
     .qr-modal-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
     .qr-modal .qr-box { width: min(300px, 100%); aspect-ratio: 1; height: auto; margin: 0 auto 16px; }
     .qr-modal #qrCode { display: grid; place-items: center; }
     .qr-modal #qrCode canvas { width: 100% !important; height: auto !important; }
     .qr-modal .actions { justify-content: center; }
-    .qr-modal.fs { width: min(560px, calc(100% - 16px)); background: #fff; color: #1f1b16; }
+    .qr-modal.fs { width: min(560px, calc(100% - 16px)); }
     .qr-modal.fs .qr-box { width: min(500px, 100%); }
 
     .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
@@ -452,13 +453,36 @@
     .met-form { display: grid; grid-template-columns: 1fr 1.2fr 0.8fr auto; gap: 8px; }
     .met-form input, .met-form select { min-height: 40px; }
     .met-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-    .met-item { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 12px; background: var(--raised); border-radius: 8px; }
+    .met-item { position: relative; overflow: hidden; background: var(--raised); border-radius: 8px; }
+    .met-fg { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 12px; background: var(--raised); touch-action: pan-y; transition: transform 220ms var(--ease); }
+    .met-fg.dragging { transition: none; }
+    .met-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 13px; font-weight: 500; color: #fff; }
+    .met-bg b { font-weight: 500; opacity: 0; }
+    .met-item.swipe-r .met-bg { background: var(--positive); }
+    .met-item.swipe-l .met-bg { background: #b3261e; }
+    .met-item.swipe-r .met-bg b:first-child, .met-item.swipe-l .met-bg b:last-child { opacity: 1; }
+    .met-item.enter { animation: rise 320ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+    .met-item.is-new .met-fg { animation: flashNew 1400ms var(--ease); }
+    @keyframes flashNew { from { background: color-mix(in srgb, var(--accent) 24%, var(--raised)); } }
     .met-item div { min-width: 0; flex: 1; }
     .met-item strong { display: block; overflow: hidden; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
     .met-item span { display: block; overflow: hidden; color: var(--muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
     .met-item .tag { display: inline-block; margin-left: 8px; padding: 0 6px; color: var(--text2); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 12px; font-weight: 400; line-height: 16px; vertical-align: 1px; }
     .met-item .wait { color: var(--accent); }
     .met-item.is-done { opacity: 0.55; }
+    a.mini { display: inline-flex; align-items: center; text-decoration: none; }
+    .met-import { display: flex; gap: 8px; margin-top: 8px; }
+    .met-import input { flex: 1; min-width: 0; min-height: 40px; }
+    .swap-page { position: fixed; inset: 0; z-index: 200; display: grid; place-items: start center; padding: 24px 16px; overflow-y: auto; background: var(--bg); }
+    .swap-page[hidden] { display: none; }
+    .swap-card { width: min(420px, 100%); padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .swap-card h2 { margin: 4px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; }
+    .swap-card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+    .swap-card hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); }
+    .swap-card form { display: grid; gap: 8px; }
+    .swap-card input { min-height: 44px; }
+    .swap-meta { margin: 0; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .swap-role { margin: 4px 0 20px; color: var(--text2); }
     .met-actions { display: flex; gap: 4px; }
     .met-actions .mini { padding: 4px 8px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; transition: background-color 150ms var(--ease), transform 150ms var(--ease); }
     .met-actions .mini:hover { background: var(--line); }
@@ -544,9 +568,15 @@
       transition: opacity 200ms var(--ease), transform 200ms var(--ease);
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.has-action { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .toast.show.has-action { pointer-events: auto; }
+    .toast button { padding: 0; color: inherit; background: none; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
     .confetti { position: fixed; z-index: 130; top: 0; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: confettiFall 1400ms ease-in forwards; }
     @keyframes confettiFall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0.2; } }
+
+    .sheet::before { content: ""; justify-self: center; width: 36px; height: 4px; margin-bottom: 4px; background: var(--muted); border-radius: 2px; opacity: 0.4; }
+    .editor { overscroll-behavior: contain; }
 
     @media (max-width: 920px) {
       .workspace { width: min(100%, 640px); }
@@ -563,6 +593,7 @@
       .intro { margin-bottom: 24px; }
       .editor { right: 0; bottom: 0; width: 100%; max-height: 88vh; padding: 20px; border-radius: 16px 16px 0 0; transform: translateY(100%); }
       .editor.open { transform: translateY(0); }
+      .editor::before { content: ""; display: block; width: 36px; height: 4px; margin: -8px auto 12px; background: var(--muted); border-radius: 2px; opacity: 0.4; }
       .editor-footer { bottom: -20px; margin: 20px -20px -20px; padding: 12px 20px; }
       .section-head { align-items: flex-start; }
       .form-grid { grid-template-columns: 1fr; }
@@ -839,6 +870,10 @@
             <select id="metTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
             <button class="action-button" type="submit">Add</button>
           </form>
+          <form class="met-import" id="hiForm" autocomplete="off">
+            <input id="hiPaste" type="text" placeholder="Paste a hello from WhatsApp to add them">
+            <button class="action-button secondary" type="submit">Import</button>
+          </form>
           <ul class="met-list" id="metList"></ul>
           <p class="met-empty" id="metEmpty">Log people you meet. The event and date are added for you. Follow-ups show up here with a ready-to-send message. Data stays in this browser.</p>
         </section>
@@ -846,6 +881,23 @@
       </aside>
     </div>
   </main>
+
+  <div class="swap-page" id="swapPage" hidden>
+    <div class="swap-card">
+      <p class="swap-meta" id="swapMeta"></p>
+      <h2 id="swapName"></h2>
+      <p class="swap-role" id="swapRole"></p>
+      <button class="action-button" id="swapSave" type="button">Save contact</button>
+      <hr>
+      <h3>Send yours back</h3>
+      <form id="swapForm" autocomplete="off">
+        <input id="swapMyName" type="text" placeholder="Your name" maxlength="80" required>
+        <input id="swapMyPhone" type="tel" placeholder="Phone (optional)" maxlength="30">
+        <input id="swapMyNote" type="text" placeholder="What you do" maxlength="120">
+        <button class="action-button" type="submit">Send on WhatsApp</button>
+      </form>
+    </div>
+  </div>
 
   <div class="qr-modal-backdrop" id="qrBackdrop"></div>
   <section class="panel qr-modal" id="qrModal" aria-labelledby="qrTitle" aria-hidden="true">
@@ -862,9 +914,16 @@
         <option value="pixel">Pixel { }</option>
         <option value="terminal">Terminal &gt;_</option>
         <option value="neon">Neon &lt;/&gt;</option>
+        <option value="liquid">Liquid</option>
+        <option value="sunset">Sunset fade</option>
+        <option value="y2k">Y2K bubble</option>
+        <option value="mint">Mint</option>
+        <option value="gameboy">Game Boy</option>
+        <option value="glitch">Glitch</option>
       </select>
     </label>
-    <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (name, phone, email, links only; scans faster)</label>
+    <label class="logo-toggle"><input type="checkbox" id="swapToggle"> Swap mode (they save you, then send their details back)</label>
+    <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (contact basics + where we met; scans faster)</label>
     <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
     <div class="actions">
       <button class="action-button" id="shareCard" type="button">Share</button>
@@ -1029,23 +1088,48 @@
         const family = parts.length > 1 ? parts.pop() : "";
         const given = parts.join(" ") || data.fullName;
         const phone = phoneDigits(data.phone);
+        // Short "where we met" note so the saved contact is recognisable later.
+        const met = [data.event, data.eventPlace].filter(Boolean).join(", ");
+        const when = data.eventDate ? ` (${data.eventDate})` : "";
         return [
           "BEGIN:VCARD",
           "VERSION:3.0",
           `N:${escapeVcard(family)};${escapeVcard(given)};;;`,
           `FN:${escapeVcard(data.fullName)}`,
           data.jobTitle && `TITLE:${escapeVcard(data.jobTitle)}`,
+          data.organization && `ORG:${escapeVcard(data.organization)}`,
           phone && `TEL;TYPE=CELL:${escapeVcard(phone)}`,
           data.email && `EMAIL:${escapeVcard(data.email)}`,
           data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
           data.linkedin && `URL:${escapeVcard(normalizeUrl(data.linkedin))}`,
+          met && `NOTE:${escapeVcard(`Met at ${met}${when}`)}`,
           "END:VCARD"
         ].filter(Boolean).join("\r\n");
       }
 
       function qrPayload(data = getDetails()) {
+        if (prefs.swap) return swapUrl(data);
         return prefs.quick ? buildQuickVcard(data) : buildVcard(data);
       }
+
+      // Swap link: opens a page that saves this contact and sends the visitor's details back.
+      const swapKeys = { fullName: "n", jobTitle: "t", organization: "o", phone: "p", whatsapp: "w", email: "e", website: "s", linkedin: "l", event: "v", eventPlace: "x", eventDate: "d" };
+      function swapUrl(data) {
+        const small = {};
+        Object.entries(swapKeys).forEach(([key, short]) => { if (data[key]) small[short] = data[key]; });
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(small)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return `${location.origin}${location.pathname}?swap=${b64}`;
+      }
+      function decodeSwap(value) {
+        const small = JSON.parse(decodeURIComponent(escape(atob(value.replace(/-/g, "+").replace(/_/g, "/")))));
+        const data = {};
+        Object.entries(swapKeys).forEach(([key, short]) => { data[key] = String(small[short] || ""); });
+        return data;
+      }
+      const waNumber = (value) => {
+        const digits = String(value || "").replace(/\D/g, "");
+        return digits.length === 10 ? `91${digits}` : digits;
+      };
 
       function buildVcard(data) {
         const nameParts = data.fullName.split(/\s+/).filter(Boolean);
@@ -1113,7 +1197,13 @@
         dots: { fg: ["#202234"], bg: "#ffffff", shape: "dot", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
         pixel: { fg: ["#202234"], bg: "#ffffff", shape: "pixel", badge: "{ }", badgeBg: ["#202234"], badgeFg: "#ffffff", mono: true },
         terminal: { fg: ["#0b4a1f"], bg: "#eefdf0", shape: "square", badge: ">_", badgeBg: ["#0b4a1f"], badgeFg: "#7cff9b", mono: true },
-        neon: { fg: ["#3b1d9a", "#0a5f80"], bg: "#ffffff", shape: "round", badge: "</>", badgeBg: ["#3b1d9a", "#0a5f80"], badgeFg: "#ffffff", mono: true }
+        neon: { fg: ["#3b1d9a", "#0a5f80"], bg: "#ffffff", shape: "round", badge: "</>", badgeBg: ["#3b1d9a", "#0a5f80"], badgeFg: "#ffffff", mono: true },
+        liquid: { fg: ["#2a1a7a", "#8a1fa8"], bg: "#ffffff", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#2a1a7a", "#8a1fa8"], badgeFg: "#ffffff", mono: false },
+        sunset: { fg: ["#b3261e", "#9c1b6b", "#4b1f9e"], bg: "#fff6ee", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#b3261e", "#4b1f9e"], badgeFg: "#fff6ee", mono: false },
+        y2k: { fg: ["#7a0bc0", "#c40063"], bg: "#fdeeff", shape: "dot", eyes: "round", badge: "xo", badgeBg: ["#7a0bc0", "#c40063"], badgeFg: "#ffffff", mono: false },
+        mint: { fg: ["#0b5a3c", "#0a6f78"], bg: "#eafaf1", shape: "liquid", eyes: "round", badge: null, badgeBg: ["#0b5a3c", "#0a6f78"], badgeFg: "#eafaf1", mono: false },
+        gameboy: { fg: ["#0f380f"], bg: "#c9de86", shape: "pixel", badge: "P1", badgeBg: ["#0f380f"], badgeFg: "#c9de86", mono: true },
+        glitch: { fg: ["#141414"], bg: "#ffffff", shape: "pixel", ghost: "rgba(0, 200, 230, 0.8)", badge: "404", badgeBg: ["#141414"], badgeFg: "#ffffff", mono: true }
       };
 
       // Returns a canvas (size x size px) holding the QR. Throws if text exceeds QR capacity.
@@ -1138,24 +1228,53 @@
         };
         ctx.fillStyle = style.bg;
         ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = paint(style.fg);
+        const dk = (r, c) => r >= 0 && c >= 0 && r < count && c < count && qr.isDark(r, c);
         const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
-        for (let r = 0; r < count; r++) {
-          for (let c = 0; c < count; c++) {
-            if (!qr.isDark(r, c)) continue;
-            const x0 = Math.round(off + c * cell), y0 = Math.round(off + r * cell);
-            const x1 = Math.round(off + (c + 1) * cell), y1 = Math.round(off + (r + 1) * cell);
-            if (style.shape === "square" || isFinder(r, c)) { ctx.fillRect(x0, y0, x1 - x0, y1 - y0); continue; }
-            const w = x1 - x0, cx = x0 + w / 2, cy = y0 + (y1 - y0) / 2;
-            if (style.shape === "dot") {
-              ctx.beginPath(); ctx.arc(cx, cy, w * 0.53, 0, Math.PI * 2); ctx.fill();
-            } else if (style.shape === "pixel") {
-              const inset = w * 0.05;
-              ctx.fillRect(x0 + inset, y0 + inset, w - inset * 2, w - inset * 2);
-            } else {
-              ctx.beginPath(); ctx.roundRect(x0, y0, w, w, w * 0.32); ctx.fill();
+        const roundEyes = style.eyes === "round";
+        const drawModules = (dx, dy) => {
+          for (let r = 0; r < count; r++) {
+            for (let c = 0; c < count; c++) {
+              if (!qr.isDark(r, c)) continue;
+              const finder = isFinder(r, c);
+              if (finder && roundEyes) continue;
+              const x0 = Math.round(off + c * cell) + dx, y0 = Math.round(off + r * cell) + dy;
+              const x1 = Math.round(off + (c + 1) * cell) + dx, y1 = Math.round(off + (r + 1) * cell) + dy;
+              if (style.shape === "square" || finder) { ctx.fillRect(x0, y0, x1 - x0, y1 - y0); continue; }
+              const w = x1 - x0, cx = x0 + w / 2, cy = y0 + (y1 - y0) / 2;
+              if (style.shape === "dot") {
+                ctx.beginPath(); ctx.arc(cx, cy, w * 0.53, 0, Math.PI * 2); ctx.fill();
+              } else if (style.shape === "pixel") {
+                const inset = w * 0.05;
+                ctx.fillRect(x0 + inset, y0 + inset, w - inset * 2, w - inset * 2);
+              } else if (style.shape === "liquid") {
+                // Round only the corners that have no dark neighbour, so touching modules melt together.
+                const up = dk(r - 1, c), down = dk(r + 1, c), left = dk(r, c - 1), right = dk(r, c + 1);
+                const k = w * 0.5;
+                ctx.beginPath();
+                ctx.roundRect(x0, y0, w, w, [!up && !left ? k : 0, !up && !right ? k : 0, !down && !right ? k : 0, !down && !left ? k : 0]);
+                ctx.fill();
+              } else {
+                ctx.beginPath(); ctx.roundRect(x0, y0, w, w, w * 0.32); ctx.fill();
+              }
             }
           }
+        };
+        if (style.ghost) {
+          ctx.fillStyle = style.ghost;
+          drawModules(Math.round(cell * 0.35), Math.round(cell * 0.2));
+        }
+        ctx.fillStyle = paint(style.fg);
+        drawModules(0, 0);
+        if (roundEyes) {
+          [[0, 0], [0, count - 7], [count - 7, 0]].forEach(([r0, c0]) => {
+            const x = off + c0 * cell, y = off + r0 * cell;
+            ctx.fillStyle = paint(style.fg);
+            ctx.beginPath(); ctx.roundRect(x, y, cell * 7, cell * 7, cell * 2.2); ctx.fill();
+            ctx.fillStyle = style.bg;
+            ctx.beginPath(); ctx.roundRect(x + cell, y + cell, cell * 5, cell * 5, cell * 1.4); ctx.fill();
+            ctx.fillStyle = paint(style.fg);
+            ctx.beginPath(); ctx.roundRect(x + cell * 2, y + cell * 2, cell * 3, cell * 3, cell * 1); ctx.fill();
+          });
         }
         if (withLogo) {
           const box = Math.round(size * (style.shape === "square" || style.shape === "round" ? 0.2 : 0.17));
@@ -1363,7 +1482,7 @@
       // ---- Preferences: theme, dark mode, QR logo ----
       const PREFS_KEY = "akash-vcard-prefs-v1";
       const accents = ["sunset", "ocean", "forest", "grape", "rose"];
-      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
         ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
       if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
 
@@ -1375,6 +1494,7 @@
         document.getElementById("darkToggle").checked = Boolean(prefs.dark);
         document.getElementById("logoToggle").checked = Boolean(prefs.logo);
         document.getElementById("quickToggle").checked = Boolean(prefs.quick);
+        document.getElementById("swapToggle").checked = Boolean(prefs.swap);
         document.getElementById("qrStyle").value = qrStyles[prefs.qrStyle] ? prefs.qrStyle : "classic";
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = prefs.dark ? "#14151f" : getComputedStyle(root).getPropertyValue("--orange").trim() || "#f4a261";
@@ -1398,6 +1518,13 @@
         renderEventMode();
         buzz(10);
       });
+      document.getElementById("swapToggle").addEventListener("change", (event) => {
+        prefs.swap = event.target.checked;
+        savePrefs();
+        updatePreview({ save: false });
+        renderEventMode();
+        showToast(prefs.swap ? "Swap on. Scanners open a page to save you and send theirs" : "Swap off. QR saves your contact directly");
+      });
       document.getElementById("quickToggle").addEventListener("change", (event) => {
         prefs.quick = event.target.checked;
         savePrefs();
@@ -1420,6 +1547,8 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       };
       const saveMet = () => localStorage.setItem(MET_KEY, JSON.stringify(met));
+      let metEnter = true;
+      let lastAddedTs = 0;
 
       function followMsg(entry) {
         const d = getDetails();
@@ -1441,9 +1570,10 @@
         list.innerHTML = "";
         const sorted = [...met].sort((a, b) => (Number(Boolean(a.followed)) - Number(Boolean(b.followed)))
           || ((tagOrder[a.tag] ?? 4) - (tagOrder[b.tag] ?? 4)) || ((b.ts || 0) - (a.ts || 0)));
-        sorted.forEach((entry) => {
+        sorted.forEach((entry, idx) => {
           const item = document.createElement("li");
-          item.className = "met-item" + (entry.followed ? " is-done" : "");
+          item.className = "met-item" + (entry.followed ? " is-done" : "") + (metEnter ? " enter" : "") + (entry.ts && entry.ts === lastAddedTs ? " is-new" : "");
+          item.style.setProperty("--i", Math.min(idx, 10));
           const text = document.createElement("div");
           const name = document.createElement("strong");
           name.textContent = entry.name;
@@ -1454,7 +1584,7 @@
             name.appendChild(tag);
           }
           const sub = document.createElement("span");
-          sub.textContent = [entry.note, entry.event, entry.date].filter(Boolean).join(" · ");
+          sub.textContent = [entry.note, entry.phone, entry.event, entry.date].filter(Boolean).join(" · ");
           text.append(name, sub);
           const days = waitingDays(entry);
           if (days >= 2) {
@@ -1477,37 +1607,97 @@
           done.type = "button";
           done.className = "mini" + (entry.followed ? "" : " primary");
           done.textContent = entry.followed ? "Undo" : "Done";
-          done.addEventListener("click", () => {
-            entry.followed = !entry.followed;
-            stats.followed = met.filter((m) => m.followed).length;
-            saveMet();
-            renderMet();
-            renderGame({ announce: true });
-            if (entry.followed) { award(5); showToast(`Followed up with ${entry.name}`); buzz(); }
-          });
+          done.addEventListener("click", () => toggleFollowed(entry));
           const del = document.createElement("button");
           del.type = "button";
           del.className = "mini";
           del.setAttribute("aria-label", `Remove ${entry.name}`);
           del.textContent = "×";
-          del.addEventListener("click", () => {
-            met.splice(met.indexOf(entry), 1);
-            saveMet();
-            renderMet();
-            renderGame();
-            renderEventMode();
-          });
+          del.addEventListener("click", () => removePerson(entry));
+          if (waNumber(entry.phone)) {
+            const wa = document.createElement("a");
+            wa.className = "mini";
+            wa.textContent = "WhatsApp";
+            wa.target = "_blank";
+            wa.rel = "noopener noreferrer";
+            wa.href = `https://wa.me/${waNumber(entry.phone)}?text=${encodeURIComponent(followMsg(entry))}`;
+            actions.append(wa);
+          }
           actions.append(copy, done, del);
-          item.append(text, actions);
+          const fg = document.createElement("div");
+          fg.className = "met-fg";
+          fg.append(text, actions);
+          const bg = document.createElement("div");
+          bg.className = "met-bg";
+          bg.innerHTML = "<b>Followed up</b><b>Remove</b>";
+          item.append(bg, fg);
+          attachSwipe(item, fg, entry);
           list.appendChild(item);
         });
         document.getElementById("metEmpty").style.display = met.length ? "none" : "block";
         stats.met = met.length;
+        metEnter = false;
       }
 
-      function addPerson({ name, note, tag }) {
+      function toggleFollowed(entry) {
+        entry.followed = !entry.followed;
+        stats.followed = met.filter((m) => m.followed).length;
+        saveMet();
+        renderMet();
+        renderGame({ announce: true });
+        if (entry.followed) { award(5); showToast(`Followed up with ${entry.name}`); buzz(); }
+      }
+
+      function removePerson(entry) {
+        const idx = met.indexOf(entry);
+        if (idx < 0) return;
+        met.splice(idx, 1);
+        saveMet();
+        renderMet();
+        renderGame();
+        renderEventMode();
+        showToast(`Removed ${entry.name}`, { label: "Undo", fn: () => {
+          met.splice(Math.min(idx, met.length), 0, entry);
+          saveMet();
+          renderMet();
+          renderGame();
+          renderEventMode();
+        } });
+      }
+
+      // Swipe right = followed up, swipe left = remove (touch and pen only).
+      function attachSwipe(item, fg, entry) {
+        let startX = 0, dx = 0, active = false, pid = null;
+        const reset = () => { fg.classList.remove("dragging"); fg.style.transform = ""; setTimeout(() => item.classList.remove("swipe-r", "swipe-l"), 220); };
+        fg.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" || e.target.closest("button, a")) return;
+          startX = e.clientX; dx = 0; active = true; pid = e.pointerId;
+        });
+        fg.addEventListener("pointermove", (e) => {
+          if (!active || e.pointerId !== pid) return;
+          dx = e.clientX - startX;
+          if (Math.abs(dx) < 8 && !fg.classList.contains("dragging")) return;
+          if (!fg.classList.contains("dragging")) { fg.classList.add("dragging"); try { fg.setPointerCapture(pid); } catch {} }
+          dx = Math.max(-140, Math.min(140, dx));
+          fg.style.transform = `translateX(${dx}px)`;
+          item.classList.toggle("swipe-r", dx > 0);
+          item.classList.toggle("swipe-l", dx < 0);
+        });
+        const finish = (cancelled) => {
+          if (!active) return;
+          active = false;
+          const final = cancelled ? 0 : dx;
+          reset();
+          if (final >= 80) { buzz(); toggleFollowed(entry); }
+          else if (final <= -80) { buzz(); removePerson(entry); }
+        };
+        fg.addEventListener("pointerup", () => finish(false));
+        fg.addEventListener("pointercancel", () => finish(true));
+      }
+
+      function addPerson({ name, note, tag, phone = "" }) {
         const ev = currentEvent();
-        met.unshift({ name, note, tag, event: ev.name, eventKey: eventKey(), date: todayIso(), ts: Date.now(), followed: false });
+        met.unshift({ name, note, tag, phone, event: ev.name, eventKey: eventKey(), date: todayIso(), ts: (lastAddedTs = Date.now()), followed: false });
         met = met.slice(0, 500);
         saveMet();
         renderMet();
@@ -1531,6 +1721,16 @@
         nameInput.value = "";
         noteInput.value = "";
         tagInput.value = "";
+      });
+
+      document.getElementById("hiForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.getElementById("hiPaste");
+        const m = /\[quickconnect:([^\]]*)\]/.exec(input.value);
+        const [name, phone, note] = m ? m[1].split("|").map((s) => s.trim()) : [];
+        if (!name) { showToast("No hello found. Paste the whole WhatsApp message"); return; }
+        addPerson({ name, note: note || "", tag: "", phone: phone || "" });
+        input.value = "";
       });
 
       document.getElementById("exportMet").addEventListener("click", () => {
@@ -1864,11 +2064,19 @@
         updatePreview({ save: false });
       }
 
-      function showToast(message) {
+      function showToast(message, action) {
         clearTimeout(toastTimer);
         toast.textContent = message;
+        toast.classList.toggle("has-action", Boolean(action));
+        if (action) {
+          const undo = document.createElement("button");
+          undo.type = "button";
+          undo.textContent = action.label;
+          undo.addEventListener("click", () => { clearTimeout(toastTimer); toast.classList.remove("show"); action.fn(); });
+          toast.appendChild(undo);
+        }
         toast.classList.add("show");
-        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), action ? 6000 : 3200);
       }
 
       function downloadBlob(blob, filename) {
@@ -2033,7 +2241,12 @@
         else openQr.focus();
       }
 
-      openQr.addEventListener("click", () => setQrOpen(true));
+      openQr.addEventListener("click", () => {
+        const r = openQr.getBoundingClientRect();
+        qrModal.style.setProperty("--ox", `${r.left + r.width / 2 - window.innerWidth / 2}px`);
+        qrModal.style.setProperty("--oy", `${r.top + r.height / 2 - window.innerHeight / 2}px`);
+        setQrOpen(true);
+      });
       closeQr.addEventListener("click", () => setQrOpen(false));
       qrBackdrop.addEventListener("click", () => setQrOpen(false));
       document.addEventListener("keydown", (event) => {
@@ -2084,10 +2297,69 @@
         buzz();
       });
 
+      // Drag a bottom sheet down from its top edge to dismiss it (phones only).
+      function enableSheetDrag(el, close) {
+        const phone = window.matchMedia("(max-width: 600px)");
+        let startY = 0, dy = 0, on = false;
+        el.addEventListener("touchstart", (e) => {
+          if (!phone.matches || !el.classList.contains("open") || el.scrollTop > 0 || e.touches.length !== 1) return;
+          if (e.touches[0].clientY - el.getBoundingClientRect().top > 64) return;
+          startY = e.touches[0].clientY; dy = 0; on = true;
+        }, { passive: true });
+        el.addEventListener("touchmove", (e) => {
+          if (!on) return;
+          dy = Math.max(0, e.touches[0].clientY - startY);
+          el.style.transition = "none";
+          el.style.transform = `translateY(${dy}px)`;
+        }, { passive: true });
+        const end = () => {
+          if (!on) return;
+          on = false;
+          el.style.transition = "";
+          el.style.transform = "";
+          if (dy > 110) close();
+          dy = 0;
+        };
+        el.addEventListener("touchend", end);
+        el.addEventListener("touchcancel", end);
+      }
+      enableSheetDrag(editor, requestCloseEditor);
+      enableSheetDrag(sheet, () => setSheet(false));
+
+      // ---- Visitor side of a swap link ----
+      function initSwap() {
+        const param = new URLSearchParams(location.search).get("swap");
+        if (!param) return false;
+        let owner;
+        try { owner = decodeSwap(param); } catch { return false; }
+        if (!owner.fullName) return false;
+        document.getElementById("swapPage").hidden = false;
+        document.getElementById("swapName").textContent = owner.fullName;
+        document.getElementById("swapRole").textContent = [owner.jobTitle, owner.organization].filter(Boolean).join(" · ");
+        document.getElementById("swapMeta").textContent = [owner.event, owner.eventPlace].filter(Boolean).join(" · ") || "QuickConnect";
+        document.getElementById("swapSave").addEventListener("click", () => {
+          downloadBlob(new Blob([buildQuickVcard(owner)], { type: "text/vcard;charset=utf-8" }), "contact.vcf");
+        });
+        document.getElementById("swapForm").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const clean = (id) => document.getElementById(id).value.replace(/[|\[\]\n]/g, " ").trim();
+          const name = clean("swapMyName"), phone = clean("swapMyPhone"), note = clean("swapMyNote");
+          const first = owner.fullName.split(/\s+/)[0];
+          const text = `Hi ${first}, I'm ${name}${phone ? ` (${phone})` : ""}.${note ? ` I ${note}.` : ""}${owner.event ? ` Met you at ${owner.event}.` : ""}\n\n[quickconnect:${name}|${phone}|${note}]`;
+          const to = waNumber(owner.whatsapp || owner.phone);
+          if (to) window.open(`https://wa.me/${to}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+          else if (owner.email) location.href = `mailto:${owner.email}?subject=${encodeURIComponent("Nice to meet you")}&body=${encodeURIComponent(text)}`;
+        });
+        return true;
+      }
+
       applyPrefs();
       renderMet();
       hydrate();
       renderLevel();
+      initSwap();
+      const waiting = met.filter((m) => !m.followed && waitingDays(m) >= 1).length;
+      if (waiting) setTimeout(() => showToast(`${waiting} ${waiting === 1 ? "person is" : "people are"} waiting for a follow-up`), 1200);
     })();
   </script>
 </body>
