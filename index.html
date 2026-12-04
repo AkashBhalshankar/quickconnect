@@ -311,10 +311,10 @@
     }
 
     .qr-modal-head h3 { margin: 0; font-size: 1.05rem; }
-    .qr-modal .qr-box { width: 240px; height: 240px; margin: 0 auto 14px; }
+    .qr-modal .qr-box { width: min(300px, 100%); aspect-ratio: 1; height: auto; margin: 0 auto 14px; }
     .qr-modal #qrCode { display: grid; place-items: center; }
     .qr-modal #qrCode img,
-    .qr-modal #qrCode canvas { width: 224px !important; height: 224px !important; }
+    .qr-modal #qrCode canvas { width: 100% !important; height: auto !important; }
     .qr-modal .actions { justify-content: center; }
 
     .section-head {
@@ -548,11 +548,11 @@
     .contact-link span { overflow: hidden; font-size: 0.78rem; font-weight: 670; text-overflow: ellipsis; white-space: nowrap; }
 
     .qr-panel { padding: 22px; }
-    .qr-layout { display: grid; grid-template-columns: 212px 1fr; gap: 20px; align-items: center; }
+    .qr-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: center; }
     .qr-box {
       display: grid;
-      width: 212px;
-      height: 212px;
+      width: 280px;
+      height: 280px;
       place-items: center;
       overflow: hidden;
       background: white;
@@ -561,7 +561,7 @@
       box-shadow: 0 12px 28px rgba(66, 72, 116, 0.13);
     }
 
-    #qrCode img, #qrCode canvas { display: block; width: 196px !important; height: 196px !important; }
+    #qrCode img, #qrCode canvas { display: block; width: 264px !important; height: 264px !important; }
     .qr-copy h3 { margin: 0; font-size: 1.14rem; letter-spacing: -0.025em; }
     .qr-copy p { margin: 6px 0 14px; color: var(--muted); font-size: 0.8rem; }
 
@@ -835,7 +835,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = "akash-vcard-details-v1";
@@ -976,30 +976,6 @@
         return lines.join("\r\n");
       }
 
-      function buildQrVcard(data) {
-        const nameParts = data.fullName.split(/\s+/).filter(Boolean);
-        const family = nameParts.length > 1 ? nameParts.pop() : "";
-        const given = nameParts.join(" ") || data.fullName;
-        const note = [
-          data.jobTitle,
-          data.event && `Event: ${data.event}`,
-          data.eventPlace && `Place: ${data.eventPlace}`
-        ].filter(Boolean).join("\n");
-        const phone = phoneDigits(data.phone);
-        const lines = [
-          "BEGIN:VCARD",
-          "VERSION:3.0",
-          `N:${escapeVcard(family)};${escapeVcard(given)};;;`,
-          `FN:${escapeVcard(data.fullName)}`,
-          phone && `TEL;TYPE=CELL:${escapeVcard(phone)}`,
-          data.email && `EMAIL:${escapeVcard(data.email)}`,
-          data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
-          note && `NOTE:${escapeVcard(note)}`,
-          "END:VCARD"
-        ].filter(Boolean);
-        return lines.join("\r\n");
-      }
-
       function renderPhoto() {
         const nameInitials = initials(getField("fullName").value);
         const avatar = document.getElementById("avatar");
@@ -1016,24 +992,45 @@
         element.style.display = visible ? "flex" : "none";
       }
 
+      // qrcode-generator defaults to Latin-1; force UTF-8 so non-ASCII text encodes correctly.
+      if (typeof qrcode !== "undefined") qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+
+      // Returns a canvas (size x size px) holding the QR. Throws if text exceeds QR capacity.
+      function makeQrCanvas(text, size) {
+        const qr = qrcode(0, "L");
+        qr.addData(text);
+        qr.make();
+        const count = qr.getModuleCount();
+        const quiet = 0;
+        const cell = size / (count + quiet * 2);
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#202234";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+        return canvas;
+      }
+
       function renderQr(vcard) {
         qrContainer.innerHTML = "";
-        if (typeof QRCode === "undefined") {
+        if (typeof qrcode === "undefined") {
           qrContainer.textContent = "QR unavailable";
           return;
         }
         try {
-          new QRCode(qrContainer, {
-            text: vcard,
-            width: 196,
-            height: 196,
-            colorDark: "#202234",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.L
-          });
+          qrContainer.appendChild(makeQrCanvas(vcard, 392));
         } catch (error) {
           console.error("QR generation failed:", error);
-          qrContainer.textContent = "QR is too large. Shorten the bio or links.";
+          qrContainer.textContent = "QR payload too long. Shorten the bio, links or event details.";
         }
       }
 
@@ -1056,7 +1053,7 @@
         renderPhoto();
 
         clearTimeout(qrTimer);
-        qrTimer = setTimeout(() => renderQr(buildQrVcard(data)), 100);
+        qrTimer = setTimeout(() => renderQr(buildVcard(data)), 100);
 
         if (save) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -1191,28 +1188,15 @@
       });
 
       document.getElementById("downloadQr").addEventListener("click", () => {
-        if (typeof QRCode === "undefined") { showToast("QR code is still loading. Please try again."); return; }
-        const source = document.createElement("div");
-        source.style.position = "fixed";
-        source.style.left = "-9999px";
-        document.body.appendChild(source);
+        if (typeof qrcode === "undefined") { showToast("QR code is still loading. Please try again."); return; }
+        let sourceCanvas;
         try {
-          new QRCode(source, {
-            text: buildQrVcard(getDetails()),
-            width: 896,
-            height: 896,
-            colorDark: "#202234",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.L
-          });
+          sourceCanvas = makeQrCanvas(buildVcard(getDetails()), 896);
         } catch (error) {
-          source.remove();
           console.error("QR download generation failed:", error);
-          showToast("Could not generate this QR. Shorten the event details.");
+          showToast("QR payload too long. Shorten the bio, links or event details.");
           return;
         }
-        const sourceCanvas = source.querySelector("canvas");
-        if (!sourceCanvas) { source.remove(); showToast("Could not prepare the QR image."); return; }
         const output = document.createElement("canvas");
         output.width = 1024;
         output.height = 1024;
@@ -1221,7 +1205,6 @@
         context.fillRect(0, 0, output.width, output.height);
         context.drawImage(sourceCanvas, 64, 64, 896, 896);
         const dataUrl = output.toDataURL("image/png");
-        source.remove();
         const link = document.createElement("a");
         link.href = dataUrl;
         link.download = "akash-bhalshankar-vcard-qr.png";
