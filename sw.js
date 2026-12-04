@@ -1,4 +1,4 @@
-const CACHE_NAME = "quickconnect-vcard-v3";
+const CACHE_NAME = "quickconnect-vcard-v4";
 const APP_SHELL = [
   "./",
   "./index.html",

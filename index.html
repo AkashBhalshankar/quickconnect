@@ -658,6 +658,68 @@
       .toast { right: 12px; bottom: 12px; left: 12px; text-align: center; }
     }
 
+
+    .game-panel { display: grid; gap: 16px; padding: 20px; }
+    .strength { display: flex; align-items: center; gap: 16px; }
+    .ring {
+      --pct: 0;
+      display: grid;
+      flex: 0 0 auto;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--terracotta) calc(var(--pct) * 1%), rgba(66, 72, 116, 0.12) 0);
+      transition: background 400ms ease;
+    }
+    .ring span {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+    .strength h3 { margin: 0; font-size: 1.02rem; letter-spacing: -0.02em; }
+    .strength p { margin: 2px 0 0; color: var(--muted); font-size: 0.8rem; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat { padding: 10px 8px; text-align: center; background: var(--cream); border-radius: 14px; }
+    .stat strong { display: block; font-size: 1.3rem; line-height: 1.1; color: var(--indigo); }
+    .stat span { font-size: 0.7rem; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 650;
+      opacity: 0.55;
+      transition: opacity 200ms ease, background 200ms ease, transform 200ms ease;
+    }
+    .badge.earned { color: var(--indigo); background: var(--yellow); border-color: transparent; opacity: 1; }
+    .badge.pop { animation: badgePop 600ms ease; }
+    @keyframes badgePop { 40% { transform: scale(1.18); } }
+    .scan-meter { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); }
+    .scan-meter b { color: var(--indigo); }
+    .scan-meter.warn b { color: var(--terracotta); }
+    .qr-modal.fs { width: min(560px, calc(100% - 16px)); background: #fff; }
+    .qr-modal.fs .qr-box { width: min(500px, 100%); }
+    .confetti {
+      position: fixed;
+      z-index: 80;
+      top: 0;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall 1400ms ease-in forwards;
+    }
+    @keyframes confettiFall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: 0.2; } }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: 0.01ms !important; }
     }
@@ -812,6 +874,22 @@
           </div>
         </section>
 
+        <section class="panel game-panel" aria-labelledby="gameTitle">
+          <div class="strength">
+            <div class="ring" id="ring"><span id="ringPct">0%</span></div>
+            <div>
+              <h3 id="gameTitle">Card strength</h3>
+              <p id="strengthHint"></p>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><strong id="statOpens">0</strong><span>QR shown</span></div>
+            <div class="stat"><strong id="statSaves">0</strong><span>Saved</span></div>
+            <div class="stat"><strong id="statShares">0</strong><span>Shared</span></div>
+          </div>
+          <div class="badges" id="badges" aria-label="Badges"></div>
+        </section>
+
       </aside>
     </div>
   </main>
@@ -823,7 +901,10 @@
       <button class="editor-close" id="closeQr" type="button" aria-label="Close QR">&times;</button>
     </div>
     <div class="qr-box"><div id="qrCode" aria-label="QR code containing contact details"></div></div>
+    <p class="scan-meter" id="scanMeter"></p>
     <div class="actions">
+      <button class="action-button" id="shareCard" type="button">Share</button>
+      <button class="action-button secondary" id="fullscreenQr" type="button">Show to scan</button>
       <button class="action-button" id="downloadQr" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download
       </button>
@@ -886,6 +967,8 @@
         installPrompt = null;
         installButton.classList.remove("visible");
         showToast("App installed.");
+        stats.installed = true;
+        renderGame({ announce: true });
       });
 
       if ("serviceWorker" in navigator) {
@@ -1034,6 +1117,122 @@
         }
       }
 
+
+      // ---- Gamification ----
+      const STATS_KEY = "akash-vcard-stats-v1";
+      const stats = { opens: 0, downloads: 0, saves: 0, shares: 0, installed: false, badges: [], confettiDone: false,
+        ...(safeParse(localStorage.getItem(STATS_KEY)) || {}) };
+      const strengthFields = [
+        ["photo", "a profile photo"], ["fullName", "your name"], ["jobTitle", "your role"], ["organization", "your status"],
+        ["bio", "a short bio"], ["phone", "your phone"], ["email", "your email"], ["website", "your website"],
+        ["linkedin", "your LinkedIn"], ["github", "your GitHub"], ["event", "the event name"]
+      ];
+      const badgeDefs = [
+        { id: "start", label: "Card started", test: (s, pct) => pct >= 50 },
+        { id: "full", label: "Fully loaded", test: (s, pct) => pct >= 100 },
+        { id: "scan", label: "First scan-ready", test: (s) => s.opens >= 1 },
+        { id: "save", label: "Contact saver", test: (s) => s.saves >= 1 },
+        { id: "connector", label: "Connector (5 shares)", test: (s) => s.downloads + s.saves + s.shares >= 5 },
+        { id: "app", label: "Installed", test: (s) => s.installed }
+      ];
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function buzz(ms = 15) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+      function confetti() {
+        if (reduceMotion) return;
+        const colors = ["#e76f51", "#f4a261", "#f6bd60", "#84a98c", "#424874"];
+        for (let i = 0; i < 36; i++) {
+          const piece = document.createElement("i");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty("--dx", `${(Math.random() - 0.5) * 240}px`);
+          piece.style.setProperty("--rot", `${Math.random() * 720}deg`);
+          piece.style.animationDelay = `${Math.random() * 250}ms`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 1900);
+        }
+      }
+
+      function bump(key) {
+        stats[key] += 1;
+        renderGame({ announce: true });
+      }
+
+      function renderGame({ announce = false } = {}) {
+        const data = getDetails();
+        const missing = strengthFields.filter(([key]) => key === "photo" ? !photoData : !data[key]);
+        const pct = Math.round(((strengthFields.length - missing.length) / strengthFields.length) * 100);
+        document.getElementById("ring").style.setProperty("--pct", pct);
+        document.getElementById("ringPct").textContent = `${pct}%`;
+        document.getElementById("strengthHint").textContent = missing.length
+          ? `Add ${missing[0][1]} to reach ${Math.min(100, pct + Math.round(100 / strengthFields.length))}%.`
+          : "Maxed out. Your card is ready for any event.";
+        document.getElementById("statOpens").textContent = stats.opens;
+        document.getElementById("statSaves").textContent = stats.saves;
+        document.getElementById("statShares").textContent = stats.shares + stats.downloads;
+
+        const fresh = [];
+        badgeDefs.forEach((badge) => {
+          if (!stats.badges.includes(badge.id) && badge.test(stats, pct)) { stats.badges.push(badge.id); fresh.push(badge); }
+        });
+        const wrap = document.getElementById("badges");
+        wrap.innerHTML = "";
+        badgeDefs.forEach((badge) => {
+          const el = document.createElement("span");
+          const earned = stats.badges.includes(badge.id);
+          el.className = "badge" + (earned ? " earned" : "") + (announce && fresh.includes(badge) ? " pop" : "");
+          el.textContent = (earned ? "\u2713 " : "") + badge.label;
+          wrap.appendChild(el);
+        });
+        if (announce && fresh.length) { showToast(`Badge unlocked: ${fresh[0].label}`); buzz(30); }
+        if (pct === 100 && announce && !stats.confettiDone) { stats.confettiDone = true; confetti(); }
+        if (pct < 100) stats.confettiDone = false;
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+      }
+
+      function renderScanMeter(vcard) {
+        const bytes = new TextEncoder().encode(vcard).length;
+        const meter = document.getElementById("scanMeter");
+        const level = bytes < 350 ? "Excellent" : bytes < 700 ? "Good" : bytes < 1100 ? "Dense" : "Very dense";
+        meter.classList.toggle("warn", bytes >= 700);
+        meter.innerHTML = `Scan reliability: <b>${level}</b> (${bytes} bytes)` +
+          (bytes >= 700 ? " \u00b7 shorten the bio for easier scans, or use Save contact." : "");
+      }
+
+      let wakeLock = null;
+      async function setFullscreenQr(on) {
+        qrModal.classList.toggle("fs", on);
+        document.getElementById("fullscreenQr").textContent = on ? "Exit full size" : "Show to scan";
+        try {
+          if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+          else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+        } catch { /* wake lock optional */ }
+      }
+
+      document.getElementById("fullscreenQr").addEventListener("click", () => setFullscreenQr(!qrModal.classList.contains("fs")));
+
+      document.getElementById("shareCard").addEventListener("click", async () => {
+        const data = getDetails();
+        const url = location.href.split("#")[0];
+        try {
+          const file = new File([buildVcard(data)], "contact.vcf", { type: "text/vcard" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: data.fullName });
+          } else if (navigator.share) {
+            await navigator.share({ title: data.fullName, text: `Connect with ${data.fullName}`, url });
+          } else {
+            await navigator.clipboard.writeText(url);
+            showToast("Link copied.");
+          }
+          bump("shares");
+          buzz();
+        } catch (error) {
+          if (error && error.name !== "AbortError") showToast("Could not share. Try Save contact.");
+        }
+      });
+
       function updatePreview({ save = true } = {}) {
         const data = getDetails();
         document.getElementById("previewName").textContent = data.fullName || "Your name";
@@ -1053,7 +1252,8 @@
         renderPhoto();
 
         clearTimeout(qrTimer);
-        qrTimer = setTimeout(() => renderQr(buildVcard(data)), 100);
+        qrTimer = setTimeout(() => { const v = buildVcard(data); renderQr(v); renderScanMeter(v); }, 100);
+        renderGame({ announce: save });
 
         if (save) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -1111,6 +1311,7 @@
             try {
               localStorage.setItem(PHOTO_KEY, photoData);
               renderPhoto();
+              renderGame({ announce: true });
               showToast("Profile photo updated.");
             } catch {
               photoData = "";
@@ -1127,6 +1328,7 @@
         photoData = "";
         localStorage.removeItem(PHOTO_KEY);
         renderPhoto();
+        renderGame();
         showToast("Profile photo removed.");
       });
 
@@ -1163,6 +1365,8 @@
         qrModal.setAttribute("aria-hidden", String(!open));
         openQr.setAttribute("aria-expanded", String(open));
         document.body.style.overflow = open ? "hidden" : "";
+        if (open) bump("opens");
+        else if (qrModal.classList.contains("fs")) setFullscreenQr(false);
         if (open) closeQr.focus();
         else openQr.focus();
       }
@@ -1185,6 +1389,8 @@
         const vcard = buildVcard(getDetails());
         downloadBlob(new Blob([vcard], { type: "text/vcard;charset=utf-8" }), "akash-bhalshankar.vcf");
         showToast("Contact file downloaded.");
+        bump("saves");
+        buzz();
       });
 
       document.getElementById("downloadQr").addEventListener("click", () => {
@@ -1212,6 +1418,8 @@
         link.click();
         link.remove();
         showToast("QR code downloaded as PNG.");
+        bump("downloads");
+        buzz();
       });
 
       hydrate();
