@@ -58,6 +58,7 @@
     html[data-dark="true"] .panel { background: rgba(32, 33, 48, 0.95); border-color: rgba(255, 255, 255, 0.08); }
     html[data-dark="true"] input[type="text"], html[data-dark="true"] input[type="tel"],
     html[data-dark="true"] input[type="email"], html[data-dark="true"] input[type="url"],
+    html[data-dark="true"] input[type="date"], html[data-dark="true"] select,
     html[data-dark="true"] textarea { background: rgba(255, 255, 255, 0.07); }
     html[data-dark="true"] .ring span { background: #202130; }
     html[data-dark="true"] .qr-modal.fs { background: #fff; color: #202234; }
@@ -445,7 +446,7 @@
       font-weight: 760;
     }
 
-    input[type="text"], input[type="tel"], input[type="email"], input[type="url"], textarea {
+    input[type="text"], input[type="tel"], input[type="email"], input[type="url"], input[type="date"], select, textarea {
       width: 100%;
       min-height: 47px;
       padding: 11px 13px;
@@ -623,7 +624,7 @@
       position: fixed;
       right: 24px;
       bottom: 24px;
-      z-index: 20;
+      z-index: 120;
       padding: 12px 16px;
       color: white;
       background: var(--ink);
@@ -862,6 +863,92 @@
     .vibe:hover { transform: translateY(-2px); }
     .vibe.on { background: var(--yellow); color: #202234; border-color: var(--terracotta); }
 
+
+    /* ---- event cycle ---- */
+    .event-panel { display: grid; gap: 14px; padding: 20px; }
+    .countdown { padding: 5px 12px; color: #202234; background: var(--yellow); border-radius: 99px; font-size: 0.74rem; font-weight: 800; }
+    .event-sub { margin: -6px 0 0; color: var(--muted); font-size: 0.8rem; }
+    .goal-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.84rem; }
+    .stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--cream); border-radius: 12px; }
+    .stepper button { width: 38px; height: 38px; color: var(--ink); background: none; border: 0; border-radius: 12px; cursor: pointer; font-size: 1.2rem; }
+    .stepper button:active { transform: scale(0.88); }
+    .stepper strong { min-width: 28px; text-align: center; }
+    .prep { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .prep label { display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 12px; background: var(--cream); border-radius: 12px; color: var(--ink); font-size: 0.82rem; font-weight: 600; text-transform: none; letter-spacing: 0; cursor: pointer; }
+    .prep input { width: 18px; height: 18px; accent-color: var(--terracotta); }
+    .prep label.done { color: var(--muted); text-decoration: line-through; }
+    .event-note em { display: inline-block; margin-top: 2px; color: #202234; background: var(--yellow); border-radius: 99px; padding: 1px 9px; font-size: 0.68rem; font-style: normal; font-weight: 800; width: fit-content; }
+
+    .met-item { flex-wrap: wrap; }
+    .met-item .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; color: #202234; background: var(--yellow); border-radius: 99px; font-size: 0.64rem; font-weight: 800; vertical-align: middle; }
+    .met-item .wait { color: var(--terracotta); font-weight: 700; }
+    .met-item.is-done { opacity: 0.55; }
+    .met-actions { display: flex; gap: 6px; }
+    .met-actions .mini { padding: 6px 10px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 0.72rem; font-weight: 700; }
+    .met-actions .mini.primary { color: #fff; background: var(--terracotta); border-color: transparent; }
+    .met-actions .mini:active { transform: scale(0.94); }
+    .met-form { grid-template-columns: 1fr 1.2fr 0.8fr auto; }
+    @media (max-width: 600px) { .met-form { grid-template-columns: 1fr; } }
+
+    .event-mode {
+      position: fixed;
+      z-index: 60;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      padding: 18px 18px 24px;
+      overflow-y: auto;
+      color: var(--ink);
+      background: var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px);
+      transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+    }
+    .event-mode.open { opacity: 1; visibility: visible; transform: none; }
+    .em-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .em-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.03em; }
+    .em-head p { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+    .em-body { display: grid; justify-items: center; align-content: center; gap: 18px; }
+    .em-qr { display: grid; width: min(86vw, 360px); aspect-ratio: 1; place-items: center; padding: 10px; background: #fff; border-radius: 22px; box-shadow: var(--shadow); }
+    .em-qr canvas { width: 100% !important; height: auto !important; }
+    .em-progress { display: flex; align-items: center; gap: 14px; }
+    .em-progress .ring { width: 84px; height: 84px; }
+    .em-progress .ring span { width: 68px; height: 68px; font-size: 1.05rem; }
+    .em-progress p { margin: 0; color: var(--muted); font-size: 0.84rem; }
+    .em-progress strong { display: block; color: var(--ink); font-size: 1.05rem; }
+    .em-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 520px); margin: 0 auto; }
+    .em-actions .action-button { min-height: 54px; font-size: 0.92rem; }
+    .em-actions .big { grid-column: 1 / -1; }
+
+    .sheet-backdrop { position: fixed; z-index: 70; inset: 0; background: rgba(32, 34, 52, 0.5); opacity: 0; visibility: hidden; transition: opacity 180ms ease, visibility 180ms ease; }
+    .sheet-backdrop.open { opacity: 1; visibility: visible; }
+    .sheet {
+      position: fixed;
+      z-index: 71;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      gap: 12px;
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: 20px;
+      background: var(--paper);
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25);
+      transform: translateY(105%);
+      visibility: hidden;
+      transition: transform 260ms cubic-bezier(.2,.8,.2,1), visibility 260ms ease;
+    }
+    .sheet.open { transform: none; visibility: visible; }
+    .sheet h3 { margin: 0; font-size: 1.05rem; }
+    .sheet-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .sheet-row.two { grid-template-columns: 1fr 1fr; }
+    .sheet .action-button { min-height: 48px; }
+    .mic[hidden] { display: none; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: 0.01ms !important; }
     }
@@ -947,6 +1034,10 @@
             <label for="eventPlace">Event place</label>
             <input id="eventPlace" name="eventPlace" type="text" placeholder="Venue or location">
           </div>
+          <div class="field wide">
+            <label for="eventDate">Event date</label>
+            <input id="eventDate" name="eventDate" type="date">
+          </div>
           <div class="field">
             <label for="phone">Phone</label>
             <input id="phone" name="phone" type="tel" autocomplete="tel">
@@ -1016,6 +1107,7 @@
             <div>
               <strong id="previewEvent">React Hyderabad</strong>
               <span id="previewEventPlace">Tech Mahindra Auditorium</span>
+              <em id="eventCountdown" hidden></em>
             </div>
           </div>
           <div class="contact-list">
@@ -1043,6 +1135,27 @@
           </div>
         </section>
 
+        <section class="panel event-panel" aria-labelledby="eventPanelTitle">
+          <div class="met-head">
+            <h3 id="eventPanelTitle">Event day</h3>
+            <span class="countdown" id="eventChip">Add a date</span>
+          </div>
+          <p class="event-sub" id="eventSub"></p>
+          <div class="goal-row">
+            <span>Goal: people to meet</span>
+            <div class="stepper">
+              <button type="button" id="goalMinus" aria-label="Lower goal">&minus;</button>
+              <strong id="goalValue">5</strong>
+              <button type="button" id="goalPlus" aria-label="Raise goal">+</button>
+            </div>
+          </div>
+          <div class="prep" id="prepList" aria-label="Event prep checklist"></div>
+          <div class="actions">
+            <button class="action-button" id="startEventMode" type="button">Start event mode</button>
+            <button class="action-button secondary" id="recapBtn" type="button">Recap card</button>
+          </div>
+        </section>
+
         <section class="panel game-panel" aria-labelledby="gameTitle">
           <div class="level-row">
             <div class="level-badge" id="levelBadge">Lv 1</div>
@@ -1050,7 +1163,7 @@
               <div class="level-top"><strong id="levelName">Newbie</strong><span id="levelXp">0 XP</span></div>
               <div class="xp-bar" role="progressbar" aria-label="XP to next level"><i id="xpFill"></i></div>
             </div>
-            <span class="streak" id="streak"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-2 5-2 8a2 2 0 0 0 4 0c2 1 4 3.5 4 6a6 6 0 0 1-12 0c0-4 3-6 4-9 .5-1.500 1.500-3.500 2-5Z"/></svg><span id="streakText">1-day streak</span></span>
+            <span class="streak" id="streak" title="Attend an event within 3 weeks of the last one to keep it. Skipping a couple of weekends is fine."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-2 5-2 8a2 2 0 0 0 4 0c2 1 4 3.5 4 6a6 6 0 0 1-12 0c0-4 3-6 4-9 .5-1.500 1.500-3.500 2-5Z"/></svg><span id="streakText">No events yet</span></span>
           </div>
           <div class="strength">
             <div class="ring" id="ring"><span id="ringPct">0%</span></div>
@@ -1060,9 +1173,9 @@
             </div>
           </div>
           <div class="stats">
-            <div class="stat"><strong id="statOpens">0</strong><span>QR shown</span></div>
-            <div class="stat"><strong id="statSaves">0</strong><span>Saved</span></div>
-            <div class="stat"><strong id="statShares">0</strong><span>Shared</span></div>
+            <div class="stat"><strong id="statEvents">0</strong><span>Events</span></div>
+            <div class="stat"><strong id="statMet">0</strong><span>People met</span></div>
+            <div class="stat"><strong id="statFollow">0%</strong><span>Followed up</span></div>
           </div>
           <div class="badges" id="badges" aria-label="Badges"></div>
         </section>
@@ -1095,10 +1208,11 @@
           <form class="met-form" id="metForm" autocomplete="off">
             <input id="metName" type="text" placeholder="Name" maxlength="80" required>
             <input id="metNote" type="text" placeholder="Note (role, follow-up)" maxlength="160">
+            <select id="metTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
             <button class="action-button" type="submit">Add</button>
           </form>
           <ul class="met-list" id="metList"></ul>
-          <p class="met-empty" id="metEmpty">Log people you meet. The event and date are added for you. Data stays in this browser.</p>
+          <p class="met-empty" id="metEmpty">Log people you meet. The event and date are added for you. Follow-ups show up here with a ready-to-send message. Data stays in this browser.</p>
         </section>
 
       </aside>
@@ -1113,6 +1227,16 @@
     </div>
     <div class="qr-box"><div id="qrCode" aria-label="QR code containing contact details"></div></div>
     <p class="scan-meter" id="scanMeter"></p>
+    <label class="logo-toggle">QR style
+      <select id="qrStyle" aria-label="QR style">
+        <option value="classic">Classic</option>
+        <option value="dots">Dots</option>
+        <option value="pixel">Pixel { }</option>
+        <option value="terminal">Terminal &gt;_</option>
+        <option value="neon">Neon &lt;/&gt;</option>
+      </select>
+    </label>
+    <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (name, phone, email, links only; scans faster)</label>
     <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
     <div class="actions">
       <button class="action-button" id="shareCard" type="button">Share</button>
@@ -1127,6 +1251,39 @@
     </div>
   </section>
 
+  <div class="event-mode" id="eventMode" role="dialog" aria-modal="true" aria-labelledby="emTitle" aria-hidden="true">
+    <div class="em-head">
+      <div><h2 id="emTitle">Event mode</h2><p id="emSub"></p></div>
+      <button class="editor-close" id="emExit" type="button" aria-label="Exit event mode">&times;</button>
+    </div>
+    <div class="em-body">
+      <div class="em-qr" id="emQr" aria-label="QR code with your contact details"></div>
+      <div class="em-progress">
+        <div class="ring" id="emRing"><span id="emCount">0/5</span></div>
+        <p><strong id="emHeadline">Let's go</strong><span id="emHint">Tap Met someone after each chat.</span></p>
+      </div>
+    </div>
+    <div class="em-actions">
+      <button class="action-button big" id="emAdd" type="button">Met someone</button>
+      <button class="action-button secondary" id="emShare" type="button">Share link</button>
+      <button class="action-button secondary" id="emSave" type="button">Save contact file</button>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <form class="sheet" id="quickAdd" aria-labelledby="qaTitle" autocomplete="off">
+    <h3 id="qaTitle">Who did you meet?</h3>
+    <div class="sheet-row">
+      <input id="qaName" type="text" placeholder="Name" maxlength="80" required>
+      <button class="action-button secondary mic" id="qaMic" type="button" hidden>Voice</button>
+    </div>
+    <input id="qaNote" type="text" placeholder="Note (what you talked about)" maxlength="160">
+    <div class="sheet-row two">
+      <select id="qaTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
+      <button class="action-button" type="submit">Save</button>
+    </div>
+  </form>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1139,6 +1296,7 @@
         jobTitle: "AI Engineer",
         organization: "Actively looking",
         event: "React Hyderabad",
+        eventDate: "",
         eventPlace: "Tech Mahindra Auditorium",
         phone: "+91 9014160774",
         whatsapp: "+91 9014160774",
@@ -1237,6 +1395,30 @@
         return chunks.join("\r\n");
       }
 
+      // Slim vCard for the QR: fewer modules means faster, more reliable scans.
+      function buildQuickVcard(data) {
+        const parts = data.fullName.split(/\s+/).filter(Boolean);
+        const family = parts.length > 1 ? parts.pop() : "";
+        const given = parts.join(" ") || data.fullName;
+        const phone = phoneDigits(data.phone);
+        return [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          `N:${escapeVcard(family)};${escapeVcard(given)};;;`,
+          `FN:${escapeVcard(data.fullName)}`,
+          data.jobTitle && `TITLE:${escapeVcard(data.jobTitle)}`,
+          phone && `TEL;TYPE=CELL:${escapeVcard(phone)}`,
+          data.email && `EMAIL:${escapeVcard(data.email)}`,
+          data.website && `URL:${escapeVcard(normalizeUrl(data.website))}`,
+          data.linkedin && `URL:${escapeVcard(normalizeUrl(data.linkedin))}`,
+          "END:VCARD"
+        ].filter(Boolean).join("\r\n");
+      }
+
+      function qrPayload(data = getDetails()) {
+        return prefs.quick ? buildQuickVcard(data) : buildVcard(data);
+      }
+
       function buildVcard(data) {
         const nameParts = data.fullName.split(/\s+/).filter(Boolean);
         const family = nameParts.length > 1 ? nameParts.pop() : "";
@@ -1297,44 +1479,74 @@
       // qrcode-generator defaults to Latin-1; force UTF-8 so non-ASCII text encodes correctly.
       if (typeof qrcode !== "undefined") qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 
+      // Dev-flavoured QR skins. Always dark modules on a light background, finder squares stay solid.
+      const qrStyles = {
+        classic: { fg: ["#202234"], bg: "#ffffff", shape: "square", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
+        dots: { fg: ["#202234"], bg: "#ffffff", shape: "dot", badge: null, badgeBg: ["#202234"], badgeFg: "#ffffff", mono: false },
+        pixel: { fg: ["#202234"], bg: "#ffffff", shape: "pixel", badge: "{ }", badgeBg: ["#202234"], badgeFg: "#ffffff", mono: true },
+        terminal: { fg: ["#0b4a1f"], bg: "#eefdf0", shape: "square", badge: ">_", badgeBg: ["#0b4a1f"], badgeFg: "#7cff9b", mono: true },
+        neon: { fg: ["#3b1d9a", "#0a5f80"], bg: "#ffffff", shape: "round", badge: "</>", badgeBg: ["#3b1d9a", "#0a5f80"], badgeFg: "#ffffff", mono: true }
+      };
+
       // Returns a canvas (size x size px) holding the QR. Throws if text exceeds QR capacity.
       function makeQrCanvas(text, size, withLogo = false) {
+        const style = qrStyles[prefs.qrStyle] || qrStyles.classic;
         const qr = qrcode(0, withLogo ? "M" : "L");
         qr.addData(text);
         qr.make();
         const count = qr.getModuleCount();
-        const quiet = 0;
+        const quiet = 4;
         const cell = size / (count + quiet * 2);
+        const off = quiet * cell;
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
+        const paint = (colors) => {
+          if (colors.length === 1) return colors[0];
+          const g = ctx.createLinearGradient(0, 0, size, size);
+          colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+          return g;
+        };
+        ctx.fillStyle = style.bg;
         ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = "#202234";
+        ctx.fillStyle = paint(style.fg);
+        const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= count - 7) || (r >= count - 7 && c < 7);
         for (let r = 0; r < count; r++) {
           for (let c = 0; c < count; c++) {
-            if (qr.isDark(r, c)) {
-              ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+            if (!qr.isDark(r, c)) continue;
+            const x0 = Math.round(off + c * cell), y0 = Math.round(off + r * cell);
+            const x1 = Math.round(off + (c + 1) * cell), y1 = Math.round(off + (r + 1) * cell);
+            if (style.shape === "square" || isFinder(r, c)) { ctx.fillRect(x0, y0, x1 - x0, y1 - y0); continue; }
+            const w = x1 - x0, cx = x0 + w / 2, cy = y0 + (y1 - y0) / 2;
+            if (style.shape === "dot") {
+              ctx.beginPath(); ctx.arc(cx, cy, w * 0.53, 0, Math.PI * 2); ctx.fill();
+            } else if (style.shape === "pixel") {
+              const inset = w * 0.05;
+              ctx.fillRect(x0 + inset, y0 + inset, w - inset * 2, w - inset * 2);
+            } else {
+              ctx.beginPath(); ctx.roundRect(x0, y0, w, w, w * 0.32); ctx.fill();
             }
           }
         }
         if (withLogo) {
-          const box = Math.round(size * 0.2);
+          const box = Math.round(size * (style.shape === "square" || style.shape === "round" ? 0.2 : 0.17));
           const x = Math.round((size - box) / 2);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = style.bg;
           ctx.beginPath();
           ctx.roundRect(x - 4, x - 4, box + 8, box + 8, box * 0.22);
           ctx.fill();
-          ctx.fillStyle = "#202234";
+          ctx.fillStyle = paint(style.badgeBg);
           ctx.beginPath();
           ctx.roundRect(x, x, box, box, box * 0.2);
           ctx.fill();
-          ctx.fillStyle = "#ffffff";
-          ctx.font = `800 ${Math.round(box * 0.46)}px Inter, system-ui, sans-serif`;
+          const label = style.badge || initials(getField("fullName").value) || "QC";
+          ctx.fillStyle = style.badgeFg;
+          const family = style.mono ? "ui-monospace, Consolas, monospace" : "Inter, system-ui, sans-serif";
+          ctx.font = `800 ${Math.round(box * (label.length > 2 ? 0.34 : 0.46))}px ${family}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(initials(getField("fullName").value) || "QC", size / 2, size / 2 + box * 0.03);
+          ctx.fillText(label, size / 2, size / 2 + box * 0.03);
         }
         return canvas;
       }
@@ -1356,7 +1568,7 @@
 
       // ---- Gamification ----
       const STATS_KEY = "akash-vcard-stats-v1";
-      const stats = { xp: 0, streak: 0, lastVisit: "", met: 0, opens: 0, downloads: 0, saves: 0, shares: 0, installed: false, badges: [], confettiDone: false,
+      const stats = { attended: [], followed: 0, goals: 0, prepped: 0, goalKeys: [], prepKeys: [], xp: 0, streak: 0, lastVisit: "", met: 0, opens: 0, downloads: 0, saves: 0, shares: 0, installed: false, badges: [], confettiDone: false,
         ...(safeParse(localStorage.getItem(STATS_KEY)) || {}) };
       const strengthFields = [
         ["photo", "a profile photo"], ["fullName", "your name"], ["jobTitle", "your role"], ["organization", "your status"],
@@ -1370,7 +1582,10 @@
         { id: "save", label: "Contact saver", test: (s) => s.saves >= 1 },
         { id: "connector", label: "Connector (5 shares)", test: (s) => s.downloads + s.saves + s.shares >= 5 },
         { id: "app", label: "Installed", test: (s) => s.installed },
-        { id: "networker", label: "Networker (3 met)", test: (s) => (s.met || 0) >= 3 }
+        { id: "networker", label: "Networker (3 met)", test: (s) => (s.met || 0) >= 3 },
+        { id: "prepared", label: "Prepared", test: (s) => s.prepped >= 1 },
+        { id: "goal", label: "Goal crusher", test: (s) => s.goals >= 1 },
+        { id: "followpro", label: "Follow-up pro (5)", test: (s) => s.followed >= 5 }
       ];
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1409,7 +1624,8 @@
         document.getElementById("levelName").textContent = info.name;
         document.getElementById("levelXp").textContent = info.toNext ? `${stats.xp} XP \u00b7 ${info.toNext} to next` : `${stats.xp} XP \u00b7 max level`;
         document.getElementById("xpFill").style.width = `${info.pct}%`;
-        document.getElementById("streakText").textContent = `${stats.streak || 1}-day streak`;
+        const streak = eventStreak();
+        document.getElementById("streakText").textContent = streak ? `${streak} event streak` : "No events yet";
       }
 
       function award(points) {
@@ -1419,15 +1635,6 @@
         localStorage.setItem(STATS_KEY, JSON.stringify(stats));
         const after = levelInfo(stats.xp);
         if (after.i > before) { showToast(`Level up! You are now ${after.name}`); confetti(); buzz([20, 40, 20]); }
-      }
-
-      function touchStreak() {
-        const today = new Date().toISOString().slice(0, 10);
-        if (stats.lastVisit === today) return;
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        stats.streak = stats.lastVisit === yesterday ? (stats.streak || 0) + 1 : 1;
-        stats.lastVisit = today;
-        award(stats.streak > 1 ? 5 : 2);
       }
 
       function countTo(el, to) {
@@ -1458,9 +1665,9 @@
         document.getElementById("strengthHint").textContent = missing.length
           ? `Add ${missing[0][1]} to reach ${Math.min(100, pct + Math.round(100 / strengthFields.length))}%.`
           : "Maxed out. Your card is ready for any event.";
-        countTo(document.getElementById("statOpens"), stats.opens);
-        countTo(document.getElementById("statSaves"), stats.saves);
-        countTo(document.getElementById("statShares"), stats.shares + stats.downloads);
+        countTo(document.getElementById("statEvents"), eventsAttended());
+        countTo(document.getElementById("statMet"), met.length);
+        document.getElementById("statFollow").textContent = met.length ? `${Math.round((met.filter((m) => m.followed).length / met.length) * 100)}%` : "0%";
         document.querySelectorAll(".vibe").forEach((el) => el.classList.toggle("on", el.dataset.vibe === data.organization));
 
         const fresh = [];
@@ -1480,6 +1687,7 @@
         if (pct === 100 && announce && !stats.confettiDone) { stats.confettiDone = true; confetti(); }
         if (pct < 100) stats.confettiDone = false;
         localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        renderEventPanel();
       }
 
       function renderScanMeter(vcard) {
@@ -1488,7 +1696,7 @@
         const level = bytes < 350 ? "Excellent" : bytes < 700 ? "Good" : bytes < 1100 ? "Dense" : "Very dense";
         meter.classList.toggle("warn", bytes >= 700);
         meter.innerHTML = `Scan reliability: <b>${level}</b> (${bytes} bytes${prefs.logo ? ", logo on" : ""})` +
-          (bytes >= 700 ? " \u00b7 shorten the bio for easier scans, or use Save contact." : "");
+          (bytes >= 700 ? " \u00b7 turn on Quick scan for faster scans. Save contact always has everything." : "");
       }
 
       let wakeLock = null;
@@ -1527,7 +1735,7 @@
       // ---- Preferences: theme, dark mode, QR logo ----
       const PREFS_KEY = "akash-vcard-prefs-v1";
       const accents = ["sunset", "ocean", "forest", "grape", "rose"];
-      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false,
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
         ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
       if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
 
@@ -1538,6 +1746,8 @@
         document.querySelectorAll(".swatch").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.accent === prefs.accent)));
         document.getElementById("darkToggle").checked = Boolean(prefs.dark);
         document.getElementById("logoToggle").checked = Boolean(prefs.logo);
+        document.getElementById("quickToggle").checked = Boolean(prefs.quick);
+        document.getElementById("qrStyle").value = qrStyles[prefs.qrStyle] ? prefs.qrStyle : "classic";
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = prefs.dark ? "#14151f" : getComputedStyle(root).getPropertyValue("--orange").trim() || "#f4a261";
       }
@@ -1553,66 +1763,146 @@
         buzz(10);
       }));
       document.getElementById("darkToggle").addEventListener("change", (event) => { prefs.dark = event.target.checked; savePrefs(); });
+      document.getElementById("qrStyle").addEventListener("change", (event) => {
+        prefs.qrStyle = event.target.value;
+        savePrefs();
+        updatePreview({ save: false });
+        renderEventMode();
+        buzz(10);
+      });
+      document.getElementById("quickToggle").addEventListener("change", (event) => {
+        prefs.quick = event.target.checked;
+        savePrefs();
+        updatePreview({ save: false });
+        renderEventMode();
+      });
       document.getElementById("logoToggle").addEventListener("change", (event) => {
         prefs.logo = event.target.checked;
         savePrefs();
         updatePreview({ save: false });
       });
 
-      // ---- People I met ----
+      // ---- People I met + follow-up queue ----
       const MET_KEY = "akash-vcard-met-v1";
       let met = safeParse(localStorage.getItem(MET_KEY));
       if (!Array.isArray(met)) met = [];
+      const tagOrder = { recruiter: 0, founder: 1, mentor: 2, peer: 3 };
+      const todayIso = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      };
+      const saveMet = () => localStorage.setItem(MET_KEY, JSON.stringify(met));
+
+      function followMsg(entry) {
+        const d = getDetails();
+        const where = entry.event ? ` at ${entry.event}` : "";
+        const intro = `I'm ${d.fullName}${d.jobTitle ? `, ${d.jobTitle}` : ""}.`;
+        const close = { recruiter: "I'd love to stay in touch about opportunities.", founder: "Would love to keep in touch and see how I can help.",
+          mentor: "Your advice meant a lot. I'd love to learn more from you.", peer: "Let's keep in touch and swap notes." }[entry.tag] || "Let's stay in touch.";
+        return `Hi ${entry.name}, great meeting you${where}! ${intro} ${close}${entry.note ? ` (Re: ${entry.note})` : ""}${d.website ? ` ${normalizeUrl(d.website)}` : ""}`;
+      }
+
+      function waitingDays(entry) {
+        if (entry.followed) return 0;
+        const ts = entry.ts || new Date(`${entry.date}T12:00:00`).getTime();
+        return Math.floor((Date.now() - ts) / 86400000);
+      }
 
       function renderMet() {
         const list = document.getElementById("metList");
         list.innerHTML = "";
-        met.forEach((entry, index) => {
+        const sorted = [...met].sort((a, b) => (Number(Boolean(a.followed)) - Number(Boolean(b.followed)))
+          || ((tagOrder[a.tag] ?? 4) - (tagOrder[b.tag] ?? 4)) || ((b.ts || 0) - (a.ts || 0)));
+        sorted.forEach((entry) => {
           const item = document.createElement("li");
-          item.className = "met-item";
+          item.className = "met-item" + (entry.followed ? " is-done" : "");
           const text = document.createElement("div");
           const name = document.createElement("strong");
           name.textContent = entry.name;
+          if (entry.tag) {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = entry.tag;
+            name.appendChild(tag);
+          }
           const sub = document.createElement("span");
-          sub.textContent = [entry.note, entry.event, entry.date].filter(Boolean).join(" \u00b7 ");
+          sub.textContent = [entry.note, entry.event, entry.date].filter(Boolean).join(" · ");
           text.append(name, sub);
+          const days = waitingDays(entry);
+          if (days >= 2) {
+            const wait = document.createElement("span");
+            wait.className = "wait";
+            wait.textContent = `Waiting ${days} days for a follow-up`;
+            text.appendChild(wait);
+          }
+          const actions = document.createElement("div");
+          actions.className = "met-actions";
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "mini";
+          copy.textContent = "Copy msg";
+          copy.addEventListener("click", async () => {
+            try { await navigator.clipboard.writeText(followMsg(entry)); showToast("Message copied. Paste it in WhatsApp or LinkedIn."); buzz(); }
+            catch { showToast("Could not copy the message."); }
+          });
+          const done = document.createElement("button");
+          done.type = "button";
+          done.className = "mini" + (entry.followed ? "" : " primary");
+          done.textContent = entry.followed ? "Undo" : "Done";
+          done.addEventListener("click", () => {
+            entry.followed = !entry.followed;
+            stats.followed = met.filter((m) => m.followed).length;
+            saveMet();
+            renderMet();
+            renderGame({ announce: true });
+            if (entry.followed) { award(5); showToast(`Followed up with ${entry.name}.`); buzz(); }
+          });
           const del = document.createElement("button");
           del.type = "button";
+          del.className = "mini";
           del.setAttribute("aria-label", `Remove ${entry.name}`);
-          del.textContent = "\u00d7";
+          del.textContent = "×";
           del.addEventListener("click", () => {
-            met.splice(index, 1);
-            localStorage.setItem(MET_KEY, JSON.stringify(met));
+            met.splice(met.indexOf(entry), 1);
+            saveMet();
             renderMet();
+            renderGame();
+            renderEventMode();
           });
-          item.append(text, del);
+          actions.append(copy, done, del);
+          item.append(text, actions);
           list.appendChild(item);
         });
         document.getElementById("metEmpty").style.display = met.length ? "none" : "block";
         stats.met = met.length;
       }
 
+      function addPerson({ name, note, tag }) {
+        const ev = currentEvent();
+        met.unshift({ name, note, tag, event: ev.name, eventKey: eventKey(), date: todayIso(), ts: Date.now(), followed: false });
+        met = met.slice(0, 500);
+        saveMet();
+        renderMet();
+        markAttended();
+        renderGame({ announce: true });
+        award(10);
+        showToast(`Added ${name}. ${eventMet().length} met at this event.`);
+        buzz();
+        checkGoal();
+        renderEventMode();
+      }
+
       document.getElementById("metForm").addEventListener("submit", (event) => {
         event.preventDefault();
         const nameInput = document.getElementById("metName");
         const noteInput = document.getElementById("metNote");
+        const tagInput = document.getElementById("metTag");
         const name = nameInput.value.trim();
         if (!name) return;
-        met.unshift({
-          name,
-          note: noteInput.value.trim(),
-          event: getField("event").value.trim(),
-          date: new Date().toISOString().slice(0, 10)
-        });
-        met = met.slice(0, 500);
-        localStorage.setItem(MET_KEY, JSON.stringify(met));
+        addPerson({ name, note: noteInput.value.trim(), tag: tagInput.value });
         nameInput.value = "";
         noteInput.value = "";
-        renderMet();
-        renderGame({ announce: true });
-        award(10);
-        showToast(`Added ${name} to people you met.`);
-        buzz();
+        tagInput.value = "";
       });
 
       document.getElementById("exportMet").addEventListener("click", () => {
@@ -1622,10 +1912,268 @@
           if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
           return `"${text.replace(/"/g, '""')}"`;
         };
-        const rows = [["Name", "Note", "Event", "Date"], ...met.map((m) => [m.name, m.note, m.event, m.date])];
-        const csv = "\ufeff" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
+        const rows = [["Name", "Tag", "Note", "Event", "Date", "Followed up"],
+          ...met.map((m) => [m.name, m.tag, m.note, m.event, m.date, m.followed ? "yes" : "no"])];
+        const csv = "﻿" + rows.map((row) => row.map(cell).join(",")).join("\r\n");
         downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), "people-i-met.csv");
         showToast("CSV downloaded.");
+      });
+
+      // ---- Event cycle: countdown, goal, prep, streak ----
+      const currentEvent = () => { const d = getDetails(); return { name: d.event, date: d.eventDate, place: d.eventPlace }; };
+      const eventKey = () => { const e = currentEvent(); return `${e.name}|${e.date}`; };
+      const eventMet = () => { const key = eventKey(); return met.filter((m) => m.eventKey === key); };
+
+      function daysUntil(dateStr) {
+        if (!dateStr) return null;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        return Math.round((new Date(`${dateStr}T00:00:00`) - today) / 86400000);
+      }
+      function countdownText(n) {
+        if (n === null) return null;
+        if (n === 0) return "Today";
+        if (n === 1) return "Tomorrow";
+        return n > 1 ? `in ${n} days` : `${-n}d ago`;
+      }
+
+      function eventClusters() {
+        const days = [...new Set(stats.attended)].sort();
+        const clusters = [];
+        days.forEach((day) => {
+          const last = clusters[clusters.length - 1];
+          if (last && (new Date(day) - new Date(last[last.length - 1])) / 86400000 <= 2) last.push(day);
+          else clusters.push([day]);
+        });
+        return clusters;
+      }
+      function eventsAttended() { return eventClusters().length; }
+      function eventStreak() {
+        const clusters = eventClusters();
+        if (!clusters.length) return 0;
+        const lastDay = clusters[clusters.length - 1].slice(-1)[0];
+        if ((Date.now() - new Date(lastDay)) / 86400000 > 21 + 2) return 0;
+        let n = 1;
+        for (let i = clusters.length - 1; i > 0; i--) {
+          const gap = (new Date(clusters[i][0]) - new Date(clusters[i - 1].slice(-1)[0])) / 86400000;
+          if (gap <= 21) n++; else break;
+        }
+        return n;
+      }
+      function markAttended() {
+        const today = todayIso();
+        if (stats.attended.includes(today)) return;
+        stats.attended.push(today);
+        stats.attended = stats.attended.slice(-90);
+        award(15);
+        renderLevel();
+        showToast(`Event day logged. Event streak: ${eventStreak()}`);
+      }
+
+      const prepItems = [["card", "Card and bio updated"], ["qr", "QR tested on another phone"], ["goal", "Goal set"], ["charge", "Phone charged"]];
+
+      function renderEventPanel() {
+        const ev = currentEvent();
+        const n = daysUntil(ev.date);
+        const text = countdownText(n);
+        document.getElementById("eventChip").textContent = text || "Add a date in Edit";
+        document.getElementById("eventSub").textContent = [ev.name, ev.place].filter(Boolean).join(" · ") || "Set your event in Edit details.";
+        const pill = document.getElementById("eventCountdown");
+        pill.hidden = !(text && n >= -3);
+        pill.textContent = text || "";
+        document.getElementById("goalValue").textContent = prefs.goal;
+        const key = eventKey();
+        if (prefs.prepKey !== key) { prefs.prepKey = key; prefs.prep = {}; localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+        const box = document.getElementById("prepList");
+        if (box.dataset.key !== key || !box.children.length) {
+          box.dataset.key = key;
+          box.innerHTML = "";
+          prepItems.forEach(([id, label]) => {
+            const row = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = Boolean(prefs.prep[id]);
+            row.className = input.checked ? "done" : "";
+            input.addEventListener("change", () => {
+              prefs.prep[id] = input.checked;
+              row.className = input.checked ? "done" : "";
+              localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+              buzz(10);
+              if (prepItems.every(([k]) => prefs.prep[k]) && !stats.prepKeys.includes(key)) {
+                stats.prepKeys.push(key);
+                stats.prepped += 1;
+                confetti(24);
+                showToast("All set. You're ready for the event.");
+                award(25);
+                renderGame({ announce: true });
+              }
+            });
+            row.append(input, document.createTextNode(label));
+            box.appendChild(row);
+          });
+        }
+      }
+
+      function checkGoal() {
+        const key = eventKey();
+        if (eventMet().length >= prefs.goal && !stats.goalKeys.includes(key)) {
+          stats.goalKeys.push(key);
+          stats.goals += 1;
+          confetti();
+          buzz([20, 40, 20]);
+          showToast("Goal hit! Nice work.");
+          award(30);
+          renderGame({ announce: true });
+        }
+      }
+
+      function setGoal(delta) {
+        prefs.goal = Math.max(1, Math.min(50, prefs.goal + delta));
+        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        document.getElementById("goalValue").textContent = prefs.goal;
+        renderEventMode();
+        buzz(8);
+      }
+      document.getElementById("goalMinus").addEventListener("click", () => setGoal(-1));
+      document.getElementById("goalPlus").addEventListener("click", () => setGoal(1));
+
+      // ---- Event mode ----
+      const eventMode = document.getElementById("eventMode");
+      let emWake = null;
+
+      function renderEventMode() {
+        if (!eventMode.classList.contains("open")) return;
+        const ev = currentEvent();
+        const n = daysUntil(ev.date);
+        document.getElementById("emTitle").textContent = ev.name || "Event mode";
+        document.getElementById("emSub").textContent = [ev.place, countdownText(n)].filter(Boolean).join(" · ");
+        const count = eventMet().length;
+        document.getElementById("emCount").textContent = `${count}/${prefs.goal}`;
+        document.getElementById("emRing").style.setProperty("--pct", Math.min(100, Math.round((count / prefs.goal) * 100)));
+        document.getElementById("emHeadline").textContent = count >= prefs.goal ? "Goal hit" : `${prefs.goal - count} to go`;
+        document.getElementById("emHint").textContent = count >= prefs.goal ? "Keep going, or head to your follow-ups." : "Tap Met someone after each chat.";
+        const holder = document.getElementById("emQr");
+        holder.innerHTML = "";
+        try { holder.appendChild(makeQrCanvas(qrPayload(), 392, prefs.logo)); }
+        catch { holder.textContent = "QR payload too long. Shorten the bio, links or event details."; }
+      }
+
+      async function setEventMode(on) {
+        eventMode.classList.toggle("open", on);
+        eventMode.setAttribute("aria-hidden", String(!on));
+        document.body.style.overflow = on ? "hidden" : "";
+        if (on) { markAttended(); renderEventMode(); buzz(); }
+        try {
+          if (on && "wakeLock" in navigator) emWake = await navigator.wakeLock.request("screen");
+          else if (emWake) { await emWake.release(); emWake = null; }
+        } catch { /* optional */ }
+      }
+      document.getElementById("startEventMode").addEventListener("click", () => setEventMode(true));
+      document.getElementById("emExit").addEventListener("click", () => setEventMode(false));
+      document.getElementById("emSave").addEventListener("click", () => document.getElementById("downloadVcard").click());
+      document.getElementById("emShare").addEventListener("click", () => document.getElementById("shareCard").click());
+
+      // ---- Quick add sheet + voice ----
+      const sheet = document.getElementById("quickAdd");
+      const sheetBackdrop = document.getElementById("sheetBackdrop");
+      function setSheet(open) {
+        sheet.classList.toggle("open", open);
+        sheetBackdrop.classList.toggle("open", open);
+        if (open) setTimeout(() => document.getElementById("qaName").focus(), 120);
+      }
+      document.getElementById("emAdd").addEventListener("click", () => setSheet(true));
+      sheetBackdrop.addEventListener("click", () => setSheet(false));
+      sheet.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.getElementById("qaName").value.trim();
+        if (!name) return;
+        addPerson({ name, note: document.getElementById("qaNote").value.trim(), tag: document.getElementById("qaTag").value });
+        sheet.reset();
+        setSheet(false);
+      });
+      const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const mic = document.getElementById("qaMic");
+      if (Speech) mic.hidden = false;
+      mic.addEventListener("click", () => {
+        try {
+          const rec = new Speech();
+          rec.lang = navigator.language || "en-IN";
+          rec.interimResults = false;
+          rec.onresult = (e) => {
+            const note = document.getElementById("qaNote");
+            note.value = `${note.value} ${e.results[0][0].transcript}`.trim().slice(0, 160);
+          };
+          rec.onerror = () => showToast("Voice input is not available.");
+          rec.start();
+          showToast("Listening...");
+        } catch { showToast("Voice input is not available."); }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (sheet.classList.contains("open")) setSheet(false);
+        else if (eventMode.classList.contains("open")) setEventMode(false);
+      });
+
+      // ---- Recap card ----
+      document.getElementById("recapBtn").addEventListener("click", () => {
+        const ev = currentEvent();
+        const people = eventMet();
+        const css = getComputedStyle(document.documentElement);
+        const v = (name) => css.getPropertyValue(name).trim();
+        const W = 1080, H = 1350;
+        const canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        const c = canvas.getContext("2d");
+        const bg = c.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, v("--card-1")); bg.addColorStop(0.6, v("--card-2")); bg.addColorStop(1, v("--card-3"));
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        const glow = c.createRadialGradient(W * 0.9, H * 0.08, 10, W * 0.9, H * 0.08, 520);
+        glow.addColorStop(0, v("--card-glow")); glow.addColorStop(1, "transparent");
+        c.fillStyle = glow; c.fillRect(0, 0, W, H);
+        const warm = c.createRadialGradient(W * 0.1, H, 10, W * 0.1, H, 640);
+        warm.addColorStop(0, v("--card-warm")); warm.addColorStop(1, "transparent");
+        c.fillStyle = warm; c.fillRect(0, 0, W, H);
+        c.fillStyle = "#ffffff";
+        c.textBaseline = "alphabetic";
+        const font = (size, weight = 700) => { c.font = `${weight} ${size}px Inter, system-ui, sans-serif`; };
+        font(34, 800); c.globalAlpha = 0.75; c.fillText("EVENT RECAP", 80, 130); c.globalAlpha = 1;
+        let size = 84; font(size, 850);
+        const title = ev.name || "My event";
+        while (c.measureText(title).width > W - 160 && size > 40) { size -= 4; font(size, 850); }
+        c.fillText(title, 80, 250);
+        font(34, 600); c.globalAlpha = 0.8;
+        c.fillText([ev.place, ev.date].filter(Boolean).join("  ·  ") || todayIso(), 80, 310); c.globalAlpha = 1;
+        font(300, 900); c.fillText(String(people.length), 80, 640);
+        font(44, 700); c.fillText(people.length === 1 ? "person met" : "people met", 80, 710);
+        const followed = people.filter((m) => m.followed).length;
+        const tagCount = {};
+        people.forEach((m) => { if (m.tag) tagCount[m.tag] = (tagCount[m.tag] || 0) + 1; });
+        const top = Object.entries(tagCount).sort((a, b) => b[1] - a[1])[0];
+        const rows = [
+          ["Goal", `${people.length} of ${prefs.goal}${people.length >= prefs.goal ? " ✓" : ""}`],
+          ["Followed up", `${followed} of ${people.length}`],
+          ["Top connection type", top ? `${top[0]} (${top[1]})` : "-"],
+          ["Event streak", String(eventStreak())]
+        ];
+        rows.forEach(([label, value], i) => {
+          const y = 830 + i * 100;
+          c.fillStyle = "rgba(255,255,255,0.12)";
+          c.beginPath(); c.roundRect(80, y - 56, W - 160, 80, 22); c.fill();
+          c.fillStyle = "#ffffff";
+          font(32, 600); c.globalAlpha = 0.8; c.fillText(label, 112, y - 6); c.globalAlpha = 1;
+          font(36, 800); c.textAlign = "right"; c.fillText(value, W - 112, y - 6); c.textAlign = "left";
+        });
+        font(34, 800); c.fillText(getField("fullName").value, 80, H - 90);
+        font(28, 500); c.globalAlpha = 0.75;
+        c.fillText(displayHost(getField("website").value) || "Made with QuickConnect", 80, H - 48); c.globalAlpha = 1;
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "event-recap.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast("Recap card downloaded.");
+        confetti(18);
+        buzz();
       });
 
       // ---- NFC tag (Android Chrome, HTTPS) ----
@@ -1666,7 +2214,7 @@
         renderPhoto();
 
         clearTimeout(qrTimer);
-        qrTimer = setTimeout(() => { const v = buildVcard(data); renderQr(v); renderScanMeter(v); }, 100);
+        qrTimer = setTimeout(() => { const v = qrPayload(data); renderQr(v); renderScanMeter(v); }, 100);
         renderGame({ announce: save });
 
         if (save) {
@@ -1890,7 +2438,7 @@
         if (typeof qrcode === "undefined") { showToast("QR code is still loading. Please try again."); return; }
         let sourceCanvas;
         try {
-          sourceCanvas = makeQrCanvas(buildVcard(getDetails()), 896, prefs.logo);
+          sourceCanvas = makeQrCanvas(qrPayload(), 896, prefs.logo);
         } catch (error) {
           console.error("QR download generation failed:", error);
           showToast("QR payload too long. Shorten the bio, links or event details.");
@@ -1918,7 +2466,6 @@
       applyPrefs();
       renderMet();
       hydrate();
-      touchStreak();
       renderLevel();
     })();
   </script>
