@@ -500,6 +500,9 @@
     .met-item .wait { color: var(--accent); }
     .met-item.is-done { opacity: 0.55; }
     a.mini { display: inline-flex; align-items: center; text-decoration: none; }
+    .qa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .qa-chips .chip { min-height: 36px; padding: 4px 12px; color: var(--ink); background: var(--raised); border: 1px solid transparent; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; }
+    .qa-chips .chip.on { border-color: var(--accent); }
     .met-head-actions { display: flex; gap: 4px; }
     .met-li { grid-column: 1 / -1; }
     .met-backup { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -1054,6 +1057,12 @@
       <button class="action-button secondary mic" id="qaMic" type="button" hidden>Voice</button>
     </div>
     <input id="qaNote" type="text" placeholder="Note (what you talked about)" maxlength="160">
+    <div class="qa-chips" id="qaChips" aria-label="Quick notes">
+      <button type="button" class="chip">Send resume</button>
+      <button type="button" class="chip">Referral</button>
+      <button type="button" class="chip">Hiring</button>
+      <button type="button" class="chip">Share project</button>
+    </div>
     <input id="qaLinkedin" type="text" placeholder="LinkedIn link (optional)" maxlength="200" inputmode="url">
     <div class="sheet-row two">
       <select id="qaTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
@@ -2116,6 +2125,17 @@
         sheet.reset();
         setSheet(false);
       });
+      // One tap adds a short note, so nothing needs typing mid-conversation. Tap again to remove it.
+      document.querySelectorAll("#qaChips button").forEach((chip) => chip.addEventListener("click", () => {
+        const note = document.getElementById("qaNote");
+        const parts = note.value.split(",").map((x) => x.trim()).filter(Boolean);
+        const at = parts.indexOf(chip.textContent);
+        if (at >= 0) parts.splice(at, 1); else parts.push(chip.textContent);
+        note.value = parts.join(", ").slice(0, 160);
+        chip.classList.toggle("on", at < 0);
+        buzz(10);
+      }));
+      sheet.addEventListener("reset", () => document.querySelectorAll("#qaChips button").forEach((chip) => chip.classList.remove("on")));
       const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
       const mic = document.getElementById("qaMic");
       if (Speech) mic.hidden = false;
