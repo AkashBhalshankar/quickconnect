@@ -500,6 +500,16 @@
     .met-item .wait { color: var(--accent); }
     .met-item.is-done { opacity: 0.55; }
     a.mini { display: inline-flex; align-items: center; text-decoration: none; }
+    .met-head-actions { display: flex; gap: 4px; }
+    .met-li { grid-column: 1 / -1; }
+    .met-backup { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .met-actions { flex-wrap: wrap; justify-content: flex-end; }
+    .scan-overlay { position: fixed; inset: 0; z-index: 160; display: none; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px; padding: 24px; background: #000; }
+    .scan-overlay.open { display: flex; }
+    .scan-overlay video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .scan-frame { position: absolute; top: 50%; left: 50%; width: min(68vw, 300px); aspect-ratio: 1; transform: translate(-50%, -60%); border: 3px solid rgba(255, 255, 255, 0.9); border-radius: 24px; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45); }
+    .scan-hint { position: relative; margin: 0; padding: 8px 16px; color: #fff; background: rgba(0, 0, 0, 0.6); border-radius: 8px; font-size: 14px; }
+    .scan-overlay .action-button { position: relative; min-width: 160px; min-height: 48px; }
     .met-import { display: flex; gap: 8px; margin-top: 8px; }
     .met-import input { flex: 1; min-width: 0; min-height: 40px; }
     .swap-page { position: fixed; inset: 0; z-index: 200; display: grid; place-items: start center; padding: 24px 16px; overflow-y: auto; background: var(--bg); }
@@ -900,19 +910,28 @@
         <section class="panel met-panel" aria-labelledby="metTitle">
           <div class="met-head">
             <h3 id="metTitle">People I met</h3>
-            <button class="ghost-button" id="exportMet" type="button">Export CSV</button>
+            <span class="met-head-actions">
+              <button class="ghost-button" id="scanBtn" type="button">Scan QR</button>
+              <button class="ghost-button" id="exportMet" type="button">Export CSV</button>
+            </span>
           </div>
           <form class="met-form" id="metForm" autocomplete="off">
             <input id="metName" type="text" placeholder="Name" maxlength="80" required>
             <input id="metNote" type="text" placeholder="Note (role, follow-up)" maxlength="160">
             <select id="metTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
             <button class="action-button" type="submit">Add</button>
+            <input id="metLinkedin" class="met-li" type="text" placeholder="LinkedIn link (optional)" maxlength="200" inputmode="url">
           </form>
           <form class="met-import" id="hiForm" autocomplete="off">
             <input id="hiPaste" type="text" placeholder="Paste a hello from WhatsApp to add them">
             <button class="action-button secondary" type="submit">Import</button>
           </form>
           <ul class="met-list" id="metList"></ul>
+          <div class="met-backup">
+            <button class="ghost-button" id="backupBtn" type="button">Download backup</button>
+            <button class="ghost-button" id="restoreBtn" type="button">Restore backup</button>
+            <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+          </div>
           <p class="met-empty" id="metEmpty">Log people you meet. The event and date are added for you. Follow-ups show up here with a ready-to-send message. Data stays in this browser.</p>
         </section>
 
@@ -1021,6 +1040,7 @@
     </div>
     <div class="em-actions">
       <button class="action-button big" id="emAdd" type="button">Met someone</button>
+      <button class="action-button secondary big" id="emScan" type="button">Scan their QR</button>
       <button class="action-button secondary" id="emShare" type="button">Share link</button>
       <button class="action-button secondary" id="emSave" type="button">Save contact file</button>
     </div>
@@ -1034,11 +1054,19 @@
       <button class="action-button secondary mic" id="qaMic" type="button" hidden>Voice</button>
     </div>
     <input id="qaNote" type="text" placeholder="Note (what you talked about)" maxlength="160">
+    <input id="qaLinkedin" type="text" placeholder="LinkedIn link (optional)" maxlength="200" inputmode="url">
     <div class="sheet-row two">
       <select id="qaTag" aria-label="Tag"><option value="">Tag</option><option value="recruiter">Recruiter</option><option value="founder">Founder</option><option value="mentor">Mentor</option><option value="peer">Peer</option></select>
       <button class="action-button" type="submit">Save</button>
     </div>
   </form>
+
+  <div class="scan-overlay" id="scanOverlay" role="dialog" aria-modal="true" aria-label="Scan a QR code" aria-hidden="true">
+    <video id="scanVideo" playsinline muted></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+    <p class="scan-hint">Point at their contact or LinkedIn QR</p>
+    <button class="action-button" id="scanCancel" type="button">Cancel</button>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1682,6 +1710,15 @@
         return `Hi ${entry.name}, great meeting you${where}! ${intro} ${close}${entry.note ? ` (Re: ${entry.note})` : ""}${d.website ? ` ${normalizeUrl(d.website)}` : ""}`;
       }
 
+      // LinkedIn caps connection notes at 300 characters.
+      function linkedinNote(entry) {
+        const d = getDetails();
+        const first = (entry.name || "").split(/\s+/)[0];
+        const where = entry.event ? ` at ${entry.event}` : "";
+        const me = `I'm ${d.fullName}${d.jobTitle ? `, ${d.jobTitle}` : ""}.`;
+        return `Hi ${first}, great meeting you${where}. ${me} Would love to stay connected.`.slice(0, 300);
+      }
+
       function waitingDays(entry) {
         if (entry.followed) return 0;
         const ts = entry.ts || new Date(`${entry.date}T12:00:00`).getTime();
@@ -1737,6 +1774,18 @@
           del.setAttribute("aria-label", `Remove ${entry.name}`);
           del.textContent = "×";
           del.addEventListener("click", () => removePerson(entry));
+          if (entry.linkedin) {
+            const li = document.createElement("a");
+            li.className = "mini";
+            li.textContent = "LinkedIn";
+            li.target = "_blank";
+            li.rel = "noopener noreferrer";
+            li.href = normalizeUrl(entry.linkedin);
+            li.addEventListener("click", () => {
+              if (navigator.clipboard) navigator.clipboard.writeText(linkedinNote(entry)).then(() => showToast("Connection note copied. Paste it when you connect"), () => {});
+            });
+            actions.append(li);
+          }
           if (waNumber(entry.phone)) {
             const wa = document.createElement("a");
             wa.className = "mini";
@@ -1818,9 +1867,9 @@
         fg.addEventListener("pointercancel", () => finish(true));
       }
 
-      function addPerson({ name, note, tag, phone = "" }) {
+      function addPerson({ name, note, tag, phone = "", linkedin = "" }) {
         const ev = currentEvent();
-        met.unshift({ name, note, tag, phone, event: ev.name, eventKey: eventKey(), date: todayIso(), ts: (lastAddedTs = Date.now()), followed: false });
+        met.unshift({ name, note, tag, phone, linkedin, event: ev.name, eventKey: eventKey(), date: todayIso(), ts: (lastAddedTs = Date.now()), followed: false });
         met = met.slice(0, 500);
         saveMet();
         renderMet();
@@ -1840,7 +1889,9 @@
         const tagInput = document.getElementById("metTag");
         const name = nameInput.value.trim();
         if (!name) return;
-        addPerson({ name, note: noteInput.value.trim(), tag: tagInput.value });
+        const liInput = document.getElementById("metLinkedin");
+        addPerson({ name, note: noteInput.value.trim(), tag: tagInput.value, linkedin: liInput.value.trim() });
+        liInput.value = "";
         nameInput.value = "";
         noteInput.value = "";
         tagInput.value = "";
@@ -2059,7 +2110,9 @@
         event.preventDefault();
         const name = document.getElementById("qaName").value.trim();
         if (!name) return;
-        addPerson({ name, note: document.getElementById("qaNote").value.trim(), tag: document.getElementById("qaTag").value });
+        addPerson({ name, note: document.getElementById("qaNote").value.trim(), tag: document.getElementById("qaTag").value,
+          linkedin: document.getElementById("qaLinkedin").value.trim(), phone: sheet.dataset.phone || "" });
+        delete sheet.dataset.phone;
         sheet.reset();
         setSheet(false);
       });
@@ -2573,6 +2626,150 @@
       }
       enableSheetDrag(editor, requestCloseEditor);
       enableSheetDrag(sheet, () => setSheet(false));
+
+      // ---- Scan someone's QR into People I met ----
+      const scanOverlay = document.getElementById("scanOverlay");
+      const scanVideo = document.getElementById("scanVideo");
+      let scanStream = null, scanOn = false;
+
+      function titleCase(text) { return text.replace(/\b\w/g, (c) => c.toUpperCase()); }
+
+      function parseScan(raw) {
+        const text = raw.trim();
+        if (/^BEGIN:VCARD/i.test(text)) {
+          const out = { name: "", note: "", phone: "", linkedin: "" };
+          const bits = [];
+          text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/).forEach((line) => {
+            const m = /^([A-Za-z-]+)(;[^:]*)?:(.*)$/.exec(line);
+            if (!m) return;
+            const value = m[3].replace(/\\([,;])/g, "$1").replace(/\\n/gi, " ").trim();
+            const key = m[1].toUpperCase();
+            if (key === "FN" && !out.name) out.name = value;
+            else if ((key === "TITLE" || key === "ORG") && value) bits.push(value);
+            else if (key === "TEL" && !out.phone) out.phone = value;
+            else if (key === "URL" && /linkedin\.com/i.test(value) && !out.linkedin) out.linkedin = value;
+          });
+          out.note = bits.join(", ");
+          return out.name ? out : null;
+        }
+        try {
+          const url = new URL(text);
+          const swap = url.searchParams.get("swap");
+          if (swap) {
+            const o = decodeSwap(swap);
+            return { name: o.fullName, note: [o.jobTitle, o.organization].filter(Boolean).join(", "), phone: o.phone || o.whatsapp || "", linkedin: o.linkedin || "" };
+          }
+          if (/linkedin\.com$/i.test(url.hostname.replace(/^www\./, "")) || /\.linkedin\.com$/i.test(url.hostname)) {
+            const slug = (url.pathname.match(/\/in\/([^/]+)/) || [])[1];
+            if (!slug) return { name: "", note: "", phone: "", linkedin: text };
+            const name = titleCase(decodeURIComponent(slug).replace(/-[0-9a-f]{6,}$/i, "").replace(/[-_]+/g, " ").replace(/\d+/g, "").trim());
+            return { name, note: "", phone: "", linkedin: text };
+          }
+        } catch { /* not a URL */ }
+        return null;
+      }
+
+      function closeScanner() {
+        scanOn = false;
+        if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+        scanVideo.srcObject = null;
+        scanOverlay.classList.remove("open");
+        scanOverlay.setAttribute("aria-hidden", "true");
+      }
+
+      function handleScan(text) {
+        const info = parseScan(text);
+        if (!info) { showToast("That QR is not a contact or LinkedIn code"); return; }
+        buzz(30);
+        setSheet(true);
+        document.getElementById("qaName").value = info.name;
+        document.getElementById("qaNote").value = info.note;
+        document.getElementById("qaLinkedin").value = info.linkedin;
+        if (info.phone) sheet.dataset.phone = info.phone; else delete sheet.dataset.phone;
+        showToast(info.name ? `Found ${info.name}. Check and save` : "Found a LinkedIn link. Add their name");
+      }
+
+      const loadJsQr = () => new Promise((resolve) => {
+        if (window.jsQR) { resolve(); return; }
+        const el = document.createElement("script");
+        el.src = "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js";
+        el.onload = () => resolve();
+        el.onerror = () => resolve();
+        document.head.appendChild(el);
+      });
+
+      async function openScanner() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast("Camera not available here. Use your phone camera app"); return; }
+        try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+        catch { showToast("Camera permission needed to scan"); return; }
+        scanVideo.srcObject = scanStream;
+        try { await scanVideo.play(); } catch { /* autoplay can still start */ }
+        scanOverlay.classList.add("open");
+        scanOverlay.setAttribute("aria-hidden", "false");
+        scanOn = true;
+        let detector = null;
+        if ("BarcodeDetector" in window) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; } }
+        if (!detector) {
+          await loadJsQr();
+          if (!window.jsQR) { closeScanner(); showToast("Scanner could not load. Use your phone camera app"); return; }
+        }
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        let last = 0;
+        const tick = async (now) => {
+          if (!scanOn) return;
+          if (now - last > 160 && scanVideo.readyState >= 2) {
+            last = now;
+            let found = "";
+            try {
+              if (detector) { const codes = await detector.detect(scanVideo); found = codes[0] ? codes[0].rawValue : ""; }
+              else {
+                const scale = Math.min(1, 640 / scanVideo.videoWidth);
+                canvas.width = Math.round(scanVideo.videoWidth * scale);
+                canvas.height = Math.round(scanVideo.videoHeight * scale);
+                ctx.drawImage(scanVideo, 0, 0, canvas.width, canvas.height);
+                const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = window.jsQR(img.data, canvas.width, canvas.height);
+                found = code ? code.data : "";
+              }
+            } catch { /* keep scanning */ }
+            if (found) { closeScanner(); handleScan(found); return; }
+          }
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+
+      document.getElementById("scanBtn").addEventListener("click", openScanner);
+      document.getElementById("emScan").addEventListener("click", openScanner);
+      document.getElementById("scanCancel").addEventListener("click", closeScanner);
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape" && scanOn) closeScanner(); });
+
+      // ---- Backup and restore ----
+      const BACKUP_KEYS = ["akash-vcard-details-v1", "akash-vcard-photo-v1", "akash-vcard-stats-v1", "akash-vcard-prefs-v1", "akash-vcard-met-v1"];
+      document.getElementById("backupBtn").addEventListener("click", () => {
+        const data = {};
+        BACKUP_KEYS.forEach((key) => { const v = localStorage.getItem(key); if (v !== null) data[key] = v; });
+        const file = { app: "quickconnect", version: 1, saved: new Date().toISOString(), data };
+        downloadBlob(new Blob([JSON.stringify(file)], { type: "application/json" }), `quickconnect-backup-${todayIso()}.json`);
+        showToast(`Backup saved with ${met.length} ${met.length === 1 ? "person" : "people"}`);
+      });
+      const restoreFile = document.getElementById("restoreFile");
+      document.getElementById("restoreBtn").addEventListener("click", () => restoreFile.click());
+      restoreFile.addEventListener("change", async () => {
+        const file = restoreFile.files[0];
+        restoreFile.value = "";
+        if (!file) return;
+        let parsed = null;
+        try { parsed = JSON.parse(await file.text()); } catch { parsed = null; }
+        if (!parsed || parsed.app !== "quickconnect" || !parsed.data || typeof parsed.data !== "object") { showToast("That file is not a QuickConnect backup"); return; }
+        if (!window.confirm("Restore this backup? It replaces your current card, people and progress on this device.")) return;
+        BACKUP_KEYS.forEach((key) => {
+          if (typeof parsed.data[key] === "string") localStorage.setItem(key, parsed.data[key]);
+        });
+        showToast("Backup restored. Reloading");
+        setTimeout(() => location.reload(), 600);
+      });
 
       // ---- Visitor side of a swap link ----
       function initSwap() {
