@@ -210,6 +210,23 @@
     .qr-dots button[aria-current="true"] { width: 20px; background: var(--accent); border-radius: 4px; }
     #qrCodeLi.empty { padding: 24px; color: #5e554a; font-size: 14px; text-align: center; }
     .qr-modal .actions { justify-content: center; }
+    .qr-main .action-button { flex: 1; min-height: 44px; }
+    .qr-tools { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; }
+    .qr-options { margin-top: 12px; text-align: left; border-top: 1px solid var(--line); }
+    .qr-options summary { padding: 12px 0; color: var(--text2); font-size: 13px; font-weight: 500; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .qr-options summary::-webkit-details-marker { display: none; }
+    .qr-options summary::after { content: "+"; font-family: var(--mono); font-size: 16px; }
+    .qr-options[open] summary::after { content: "\2212"; }
+    .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+    .opt-row[hidden] { display: none; }
+    .opt-row label { margin: 0; color: var(--ink); font-size: 14px; font-weight: 500; }
+    .opt-row label small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+    .opt-row select, .opt-row input[type="text"] { width: 150px; min-height: 36px; padding: 0 8px; font-size: 14px; }
+    .switch { appearance: none; position: relative; flex: none; width: 40px; height: 24px; margin: 0; background: var(--line); border-radius: 12px; cursor: pointer; transition: background-color 200ms var(--ease); }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: var(--ink); border-radius: 50%; transition: transform 200ms var(--ease), background-color 200ms var(--ease); }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::after { background: var(--on-accent); transform: translateX(16px); }
+    .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .qr-modal.fs { width: min(560px, calc(100% - 16px)); }
     .qr-modal.fs .qr-box { width: min(500px, 100%); }
     .qr-modal.holo #qrCode canvas { animation: holoShift 7s ease-in-out infinite; }
@@ -938,31 +955,52 @@
     </div>
     <div class="qr-dots" id="qrDots"><button type="button" aria-label="Contact QR" aria-current="true"></button><button type="button" aria-label="LinkedIn QR"></button></div>
     <p class="scan-meter" id="scanMeter"></p>
-    <label class="logo-toggle">QR style
-      <select id="qrStyle" aria-label="QR style">
-        <option value="classic">Classic</option>
-        <option value="brand">Theme color</option>
-        <option value="rounded">Rounded</option>
-      </select>
-    </label>
-    <label class="logo-toggle"><input type="checkbox" id="swapToggle"> Swap mode (they save you, then send their details back)</label>
-    <label class="logo-toggle"><input type="checkbox" id="quickToggle"> Quick scan (contact basics + where we met; scans faster)</label>
-    <label class="logo-toggle"><input type="checkbox" id="logoToggle"> Center logo (adds error correction, denser QR)</label>
-    <label class="logo-toggle"><input type="checkbox" id="photoLogoToggle"> Use my photo in the center</label>
-    <label class="logo-toggle">Center emoji <input id="emojiInput" type="text" maxlength="8" placeholder="Initials" aria-label="Center emoji" style="width: 88px; text-align: center"></label>
-    <label class="logo-toggle"><input type="checkbox" id="frameToggle"> Frame and caption on the downloaded image</label>
-    <div class="actions">
-      <button class="action-button" id="shareCard" type="button">Share</button>
-      <button class="action-button secondary" id="fullscreenQr" type="button">Show to scan</button>
-      <button class="action-button secondary" id="lockImg" type="button">Lock screen image</button>
-      <button class="action-button secondary" id="writeNfc" type="button" hidden>Write NFC tag</button>
-      <button class="action-button" id="downloadQr" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download
-      </button>
-      <button class="action-button secondary" id="downloadVcard" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>Save contact
-      </button>
+    <div class="actions qr-main">
+      <button class="action-button" id="fullscreenQr" type="button">Show to scan</button>
+      <button class="action-button secondary" id="shareCard" type="button">Share</button>
     </div>
+    <div class="qr-tools">
+      <button class="ghost-button" id="downloadVcard" type="button">Save contact</button>
+      <button class="ghost-button" id="downloadQr" type="button">Download image</button>
+      <button class="ghost-button" id="lockImg" type="button">Lock screen</button>
+      <button class="ghost-button" id="writeNfc" type="button" hidden>Write NFC tag</button>
+    </div>
+    <details class="qr-options">
+      <summary>Customize</summary>
+      <div class="opt-row">
+        <label for="qrStyle">Style</label>
+        <select id="qrStyle">
+          <option value="classic">Classic</option>
+          <option value="brand">Theme color</option>
+          <option value="rounded">Rounded</option>
+        </select>
+      </div>
+      <div class="opt-row">
+        <label for="centerMode">Center</label>
+        <select id="centerMode">
+          <option value="off">Nothing</option>
+          <option value="initials">Initials</option>
+          <option value="photo">My photo</option>
+          <option value="emoji">Emoji</option>
+        </select>
+      </div>
+      <div class="opt-row" id="emojiRow" hidden>
+        <label for="emojiInput">Emoji</label>
+        <input id="emojiInput" type="text" maxlength="8" placeholder="Pick one" aria-label="Center emoji">
+      </div>
+      <div class="opt-row">
+        <label for="quickToggle">Quick scan<small>Basics and where we met. Scans faster</small></label>
+        <input type="checkbox" class="switch" id="quickToggle">
+      </div>
+      <div class="opt-row">
+        <label for="swapToggle">Swap mode<small>They save you, then send theirs back</small></label>
+        <input type="checkbox" class="switch" id="swapToggle">
+      </div>
+      <div class="opt-row">
+        <label for="frameToggle">Caption on image<small>Adds your name under the QR when you download</small></label>
+        <input type="checkbox" class="switch" id="frameToggle">
+      </div>
+    </details>
   </section>
 
   <div class="event-mode" id="eventMode" role="dialog" aria-modal="true" aria-labelledby="emTitle" aria-hidden="true">
@@ -1339,7 +1377,7 @@
             ctx.restore();
             return canvas;
           }
-          const emoji = opts.linkedin ? "" : (prefs.emoji || "").trim();
+          const emoji = opts.linkedin || prefs.center !== "emoji" ? "" : (prefs.emoji || "").trim();
           const label = emoji || style.badge || initials(getField("fullName").value) || "QC";
           ctx.fillStyle = style.badgeFg;
           const family = emoji ? '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' : style.mono ? "ui-monospace, Consolas, monospace" : "Inter, system-ui, sans-serif";
@@ -1549,9 +1587,12 @@
       // ---- Preferences: theme, dark mode, QR logo ----
       const PREFS_KEY = "akash-vcard-prefs-v1";
       const accents = ["sunset", "ocean", "forest", "grape", "rose"];
-      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, emoji: "", frame: true, photoLogo: false, qrStyle: "classic", goal: 5, prepKey: "", prep: {},
+      const prefs = { accent: "sunset", dark: window.matchMedia("(prefers-color-scheme: dark)").matches, logo: false, quick: false, swap: false, emoji: "", frame: true, photoLogo: false, center: "", qrStyle: "classic", goal: 5, prepKey: "", prep: {},
         ...(safeParse(localStorage.getItem(PREFS_KEY)) || {}) };
       if (!accents.includes(prefs.accent)) prefs.accent = "sunset";
+      if (!["off", "initials", "photo", "emoji"].includes(prefs.center)) {
+        prefs.center = !prefs.logo ? "off" : prefs.photoLogo ? "photo" : prefs.emoji ? "emoji" : "initials";
+      }
 
       function applyPrefs() {
         const root = document.documentElement;
@@ -1559,11 +1600,11 @@
         root.dataset.dark = String(Boolean(prefs.dark));
         document.querySelectorAll(".swatch").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.accent === prefs.accent)));
         document.getElementById("darkToggle").checked = Boolean(prefs.dark);
-        document.getElementById("logoToggle").checked = Boolean(prefs.logo);
         document.getElementById("quickToggle").checked = Boolean(prefs.quick);
         document.getElementById("swapToggle").checked = Boolean(prefs.swap);
         document.getElementById("frameToggle").checked = prefs.frame !== false;
-        document.getElementById("photoLogoToggle").checked = Boolean(prefs.photoLogo);
+        document.getElementById("centerMode").value = prefs.center;
+        document.getElementById("emojiRow").hidden = prefs.center !== "emoji";
         document.getElementById("emojiInput").value = prefs.emoji || "";
         document.getElementById("qrStyle").value = qrStyles[prefs.qrStyle] ? prefs.qrStyle : "classic";
         const meta = document.querySelector('meta[name="theme-color"]');
@@ -1601,26 +1642,22 @@
         updatePreview({ save: false });
         renderEventMode();
       });
-      document.getElementById("photoLogoToggle").addEventListener("change", (event) => {
-        prefs.photoLogo = event.target.checked;
-        if (prefs.photoLogo) {
-          prefs.logo = true;
-          if (!photoData) showToast("Add a profile photo in Edit first");
-        }
+      document.getElementById("frameToggle").addEventListener("change", (event) => { prefs.frame = event.target.checked; savePrefs(); });
+      document.getElementById("centerMode").addEventListener("change", (event) => {
+        prefs.center = event.target.value;
+        prefs.logo = prefs.center !== "off";
+        prefs.photoLogo = prefs.center === "photo";
+        if (prefs.center === "emoji" && !prefs.emoji) prefs.emoji = "\u{1F525}";
+        if (prefs.photoLogo && !photoData) showToast("Add a profile photo in Edit first");
         savePrefs();
         updatePreview({ save: false });
+        renderEventMode();
       });
-      document.getElementById("frameToggle").addEventListener("change", (event) => { prefs.frame = event.target.checked; savePrefs(); });
       document.getElementById("emojiInput").addEventListener("input", (event) => {
         prefs.emoji = Array.from(event.target.value.trim()).slice(0, 2).join("");
         localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-        if (prefs.emoji && !prefs.logo) { prefs.logo = true; savePrefs(); }
         updatePreview({ save: false });
-      });
-      document.getElementById("logoToggle").addEventListener("change", (event) => {
-        prefs.logo = event.target.checked;
-        savePrefs();
-        updatePreview({ save: false });
+        renderEventMode();
       });
 
       // ---- People I met + follow-up queue ----
