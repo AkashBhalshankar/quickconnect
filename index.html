@@ -527,6 +527,12 @@
     .em-body { display: grid; justify-items: center; align-content: center; gap: 24px; }
     .em-qr { display: grid; width: min(86vw, 360px); aspect-ratio: 1; place-items: center; padding: 8px; background: #fff; border-radius: 16px; box-shadow: var(--shadow-md); }
     .em-qr canvas { width: 100% !important; height: auto !important; }
+    .em-qr.empty { padding: 24px; color: #5e554a; font-size: 14px; text-align: center; }
+    .em-carousel { display: flex; width: min(86vw, 360px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 16px; }
+    .em-carousel::-webkit-scrollbar { display: none; }
+    .em-slide { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+    .em-slide .em-qr { width: 100%; }
+    .em-cap { margin: 0; color: rgba(244, 239, 230, 0.8); font-size: 13px; text-align: center; }
     .em-progress { display: flex; align-items: center; gap: 16px; }
     .em-progress .ring { width: 80px; height: 80px; }
     .em-progress .ring span { width: 68px; height: 68px; font-size: 16px; }
@@ -965,7 +971,11 @@
       <button class="editor-close" id="emExit" type="button" aria-label="Exit event mode">&times;</button>
     </div>
     <div class="em-body">
-      <div class="em-qr" id="emQr" aria-label="QR code with your contact details"></div>
+      <div class="em-carousel" id="emCarousel">
+        <div class="em-slide"><div class="em-qr" id="emQr" aria-label="QR code with your contact details"></div></div>
+        <div class="em-slide"><div class="em-qr" id="emQrLi" aria-label="QR code for your LinkedIn profile"></div></div>
+      </div>
+      <p class="em-cap" id="emCap">Contact. Swipe for LinkedIn</p>
       <div class="em-progress">
         <div class="ring" id="emRing"><span id="emCount">0/5</span></div>
         <p><strong id="emHeadline">Let's go</strong><span id="emHint">Tap Met someone after each chat.</span></p>
@@ -1962,13 +1972,30 @@
         holder.innerHTML = "";
         try { holder.appendChild(makeQrCanvas(qrPayload(), 392, prefs.logo)); }
         catch { holder.textContent = "QR payload too long. Shorten the bio, links or event details."; }
+        const li = document.getElementById("emQrLi");
+        li.innerHTML = "";
+        li.classList.remove("empty");
+        const liUrl = linkedinUrl();
+        if (!liUrl) { li.classList.add("empty"); li.textContent = "Add your LinkedIn link in Edit to get this QR"; }
+        else {
+          try { li.appendChild(makeQrCanvas(liUrl, 392, prefs.logo, { linkedin: true })); }
+          catch { li.textContent = "LinkedIn link is too long for a QR"; }
+        }
       }
+
+      const emCarousel = document.getElementById("emCarousel");
+      const syncEmCap = () => {
+        const i = Math.round(emCarousel.scrollLeft / Math.max(1, emCarousel.clientWidth));
+        document.getElementById("emCap").textContent = i === 1 ? "LinkedIn profile. Swipe back for contact" : "Contact. Swipe for LinkedIn";
+      };
+      emCarousel.addEventListener("scroll", syncEmCap, { passive: true });
+      emCarousel.addEventListener("scrollend", syncEmCap);
 
       async function setEventMode(on) {
         eventMode.classList.toggle("open", on);
         eventMode.setAttribute("aria-hidden", String(!on));
         document.body.style.overflow = on ? "hidden" : "";
-        if (on) { markAttended(); renderEventMode(); buzz(); }
+        if (on) { emCarousel.scrollTo({ left: 0 }); syncEmCap(); markAttended(); renderEventMode(); buzz(); }
         try {
           if (on && "wakeLock" in navigator) emWake = await navigator.wakeLock.request("screen");
           else if (emWake) { await emWake.release(); emWake = null; }
